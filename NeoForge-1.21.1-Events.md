@@ -1,22 +1,10 @@
-[首页](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [NeoForge 1.21.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Start) · KubeJSCurios 2.0
+[NeoForge 1.21.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Index) · [English](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Events-EN)
 
 # 事件与死亡掉落
 
-用`CuriosJSEvents`写跨物品规则。只改一个物品时，通常用[新物品与现有饰品](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Items)的能力回调更直观。除特别说明外，本页代码放在`kubejs/server_scripts/`。
+`CuriosJSEvents`可以为多种物品定义共同规则。以下事件示例使用`kubejs/server_scripts/curio_events.js`。最后一个示例在启动时定义单件物品的行为。
 
-| 事件 | 发生时机 | 主要信息 |
-| --- | --- | --- |
-| `canEquip`、`canUnequip` | 检查能否佩戴、取下 | `entity`、`stack`、`slotContext`、`result` |
-| `change` | 内容已经变化 | `entity`、`slotType`、`index`、`oldStack`、`newStack` |
-| `attributeModifier` | 构造属性结果 | `stack`、`slotContext`、`id`、`getModifiers()` |
-| `slotModifiersUpdated` | 容量修饰符更新 | `entity`、`getTypes()` |
-| `dropRules` | 决定如何处理死亡掉落 | `addOverride`、`source`、`recentlyHit`、`curioHandler` |
-| `drops` | 查看待掉落物品实体 | `drops`、`source`、`recentlyHit`、`curioHandler` |
-| `registerRenderer` | 客户端注册外观 | `register`、`remove`，仅放`client_scripts`，见[实战：腰间双灯笼](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Lanterns) |
-
-`change`、`dropRules`和`drops`走服务端。判定、属性和容量更新会按逻辑端分发；涉及背包和奖励的决定应由服务端负责。若客户端预览和服务端不同步，检查两边相关脚本；不要让两边各发一次奖励。
-
-## 判定不是通知：禁止第二格再戴钻石
+## 佩戴与取下判定
 
 ```js
 CuriosJSEvents.canEquip(event => {
@@ -26,9 +14,17 @@ CuriosJSEvents.canEquip(event => {
 })
 ```
 
-判定使用NeoForge的TriState。`'false'`拒绝，`'true'`明确允许，`'default'`重置为默认判定。不关心的物品应直接`return`，以保留其他监听器已有的结果。这里的`'false'`是枚举字符串，不能把`return false`当作设置结果。取下用`CuriosJSEvents.canUnequip`，同样通过`setResult`。判定可能被重复询问，不能在里面扣费或发道具。
+`pack_ring`的第二格拒绝钻石。其他位置和物品保留原有判定。取下判定使用`CuriosJSEvents.canUnequip`，两种事件都通过`setResult`写回结果。
 
-## 装备变化：区分戴上、取下和替换
+| `TriState`参数 | 结果 |
+| --- | --- |
+| `'false'` | 拒绝操作 |
+| `'true'` | 允许操作 |
+| `'default'` | 恢复默认判定 |
+
+`'false'`是传给`setResult`的枚举字符串。直接从回调返回布尔值不会修改事件结果。一次操作可能触发多次判定。实际物品变化由`change`报告。
+
+## 物品变化与容量变化
 
 ```js
 CuriosJSEvents.change(event => {
@@ -51,9 +47,11 @@ CuriosJSEvents.slotModifiersUpdated(event => {
 })
 ```
 
-同ID不同数据的替换不会被上面的简化日志记录。需要精确区分时再比较栈数据。不要在`change`里无条件写回同一位置，也不要在更新通知里不断添加修饰符，否则可能触发循环。
+空格放入钻石时，`oldStack`为空。钻石换成绿宝石时，两个栈都有物品。此处只比较物品ID，同种物品的数据变化不会记为替换。
 
-## 让第二格的某件物品只保留外观与回调
+`slotModifiersUpdated`通过`getTypes()`列出受影响的槽位类型。佩戴[属性与槽位修饰符](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Attributes)中的腰包时，日志会显示戒指位的新容量。回调中再次修改同一槽位可能重复触发事件。
+
+## 属性查询
 
 ```js
 CuriosJSEvents.attributeModifier(event => {
@@ -65,7 +63,9 @@ CuriosJSEvents.attributeModifier(event => {
 })
 ```
 
-`clearModifiers()`清空这次查询的全部修饰符，包括其他来源的属性，**不等于禁用每刻回调**。想只移除攻速，用以下替代示例：
+物品标签事件中的`event.addCurioTag('pack_ring', 'minecraft:gold_ingot')`允许将金锭放入戒指位。金锭位于第二格时，`clearModifiers()`清除它的全部属性加成，每刻回调仍会运行。
+
+下面的独立示例只移除攻速，适用于所有位置的金锭。
 
 ```js
 CuriosJSEvents.attributeModifier(event => {
@@ -75,9 +75,9 @@ CuriosJSEvents.attributeModifier(event => {
 })
 ```
 
-更细的控制可用`addModifier(attribute, modifier)`和`removeModifier(attribute, modifier)`，传入原生修饰符对象。不要直接修改`getModifiers()`的视图。属性还可能用于物品提示，此时佩戴者可能为空；需要用`event.entity`时先判空。
+`event.id`是本次查询的修饰符标识。`getModifiers()`提供当前结果，`addModifier`和`removeModifier`操作单个原生修饰符。生成物品提示时，`event.entity`可能为空。
 
-## 死亡时保留指定物品
+## 死亡规则与掉落物
 
 ```js
 CuriosJSEvents.dropRules(event => {
@@ -90,11 +90,13 @@ CuriosJSEvents.drops(event => {
 })
 ```
 
-`dropRules`中的谓词收到物品栈，`drops`里则是物品实体；要看物品栈，读取对应实体的`getItem()`。不要用取消整批掉落替代`always_keep`，取消生成掉落物并不等于把物品放回背包。避免让多个规则同时命中同一件物品。
+死亡时保留海洋之心，燧石始终掉落。`dropRules`用物品栈匹配规则，`drops`提供待生成的物品实体，实体的`getItem()`返回对应物品栈。取消掉落物生成无法保证物品留在背包中。
 
-## 只为一种物品设置条件规则
+`change`、`dropRules`和`drops`只在服务端触发。装备判定、属性查询和容量更新按逻辑端分发。渲染器在客户端的[腰间灯笼](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Lanterns)示例中注册。
 
-这是**替代方案**，放`kubejs/startup_scripts/`，不要再给同一物品叠加上一段事件规则。
+## 单件物品的死亡规则
+
+`kubejs/startup_scripts/relic.js`
 
 ```js
 ItemEvents.modification(event => {
@@ -107,8 +109,10 @@ ItemEvents.modification(event => {
 })
 ```
 
-只需二选一时可用`.canDrop((ctx, source, recentlyHit, stack) => false)`，`false`对应保留，`true`对应强制掉落。它和`dropRule`设置的是同一个回调，最后一次设置生效。`destroy`会销毁物品，先在备份世界中用无价值物品测试，并分别检查开启和关闭`keepInventory`的情况。
+这是上文海洋之心规则的另一种写法。只有装备在`relic`时才保留，其他位置沿用默认规则。
+
+`canDrop((ctx, source, recentlyHit, stack) => false)`始终保留物品，返回`true`则始终掉落。`canDrop`和`dropRule`设置同一个回调，最后一次设置生效。`destroy`会直接销毁物品。
 
 ---
 
-[上一页：查询和修改背包](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Inventory) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [下一页：实战：腰间双灯笼](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Lanterns)
+← [饰品背包](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Inventory) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Index) · [腰间灯笼](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Lanterns) →

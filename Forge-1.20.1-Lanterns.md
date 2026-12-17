@@ -1,12 +1,12 @@
-[首页](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [Forge 1.20.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Start) · KubeJSCurios 2.0
+[Forge 1.20.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index) · [English](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Lanterns-EN)
 
-# 实战：腰间双灯笼
+# 腰间灯笼
 
-这个例子来自[Issue #3：如何把灯笼挂在玩家身上？](https://github.com/zhaijineet/KubeJS-Curios/issues/3)。目标是**两个腰带位，普通灯笼和灵魂灯笼可以混戴，左右各一盏**。先做成能戴，再做成能看见。无需新模型或自定义物品贴图。
+这个示例沿用[Issue #3](https://github.com/zhaijineet/KubeJS-Curios/issues/3)的腰灯场景，用方块模型在腰带两侧各显示一盏灯。槽位下标决定左右位置，佩戴的物品决定显示普通灯笼还是灵魂灯笼。
 
-## 第一步：让灯笼能放进腰带
+## 腰带槽位
 
-`kubejs/server_scripts/belt_lanterns.js`：
+`kubejs/server_scripts/belt_lanterns.js`
 
 ```js
 ServerEvents.highPriorityData(event => {
@@ -19,13 +19,11 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-`belt`是公共槽。已有更多腰带位时，这里不强制缩减。要在现有数量上额外加一格，把第一行配置改成`event.addCurioSlot('belt').operation('add').size(1).renderToggle(true)`，不要在同一生成事件里再定义一次。
+两种灯笼都属于`curios:belt`。`.size(2)`使玩家至少拥有两个腰带位，已有的更大容量会保留。另一种配置`.operation('add').size(1)`在原有容量上增加一格。
 
-执行`/reload`，拿两种灯笼各一盏，**手动拖入**腰带。此时没有外观是正常的。若放不进去，先看[补全与排错](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Troubleshooting)。如果想右键快速佩戴，再看[新物品与现有饰品](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Items)；灯笼对方块使用时仍可能优先放置。
+## 方块模型
 
-## 第二步：画出方块模型
-
-`kubejs/client_scripts/belt_lanterns.js`，每个想看到外观的玩家都需要这一份：
+`kubejs/client_scripts/belt_lanterns.js`
 
 ```js
 CuriosJSEvents.registerRenderer(event => {
@@ -62,21 +60,25 @@ CuriosJSEvents.registerRenderer(event => {
 })
 ```
 
-进入世界切到第三人称。先单独戴第一盏，再换另一种到第二格，转身、走动、潜行，最后测试显隐按钮。两个位置根据**下标**镜像，模型根据**实际佩戴物品**选择。每隔两格向下另排一行；如果只希望最多显示两盏，在`drawLantern`开头增加`if (pos.index() > 1) return`，放在`pos`声明之后。
+`event.register`将两个物品ID关联到同一个`drawLantern`。回调只绘制人形模型上可见的腰带饰品。`item.getBlock().defaultBlockState()`取得对应灯笼的默认方块状态。
 
-### 这几行为什么这样写？
+`model.body.translateAndRotate(pose)`让灯笼跟随躯干。玩家低头时，灯笼留在腰间。潜行时，灯笼随身体倾斜。
 
-- `model.body.translateAndRotate(pose)`使用当前帧躯干的姿势，包括模型已经做过的潜行动作。不要再叠加头部偏航，低头时腰灯不应该转到脸上。使用其他模型或姿势模组时先测站立再微调。
-- `0.32`是离身体中线的距离，`0.73`是向下的偏移，`-0.08`让它稍向前。穿甲后穿模先增大横向距离；第三人称看反了就交换正负号。数值是人形模型的起点，不是所有皮肤或模型的通用尺寸。
-- `scale(-0.60, -0.60, 0.60)`同时反转X、Y轴，相当于绕Z轴转半圈再等比缩小。方块模型从角落开始，因此再移半格让中心对准挂点。物品模型不照抄这一步。
-- `pushPose()`与`finally`中的`popPose()`保证每盏灯的变换只作用于自己。不要在回调里结束共享缓冲区。
-- `c.light`沿用环境光。**画出灯笼不等于照亮周围方块**。动态光源需要额外的照明实现，不能靠改变模型亮度解决。
+| 下标 | X | Y | Z |
+| --- | --- | --- | --- |
+| `0` | `0.32` | `0.73` | `-0.08` |
+| `1` | `-0.32` | `0.73` | `-0.08` |
+| `2` | `0.32` | `1.05` | `-0.08` |
 
-## 加入更多模组的灯笼
+`side`让相邻两盏灯左右对称，`row`每两格增加一行。`pos`声明后的`if (pos.index() > 1) return`可将显示数量限制为两盏。
 
-如果只有少数物品，首选明确列出ID：服务端的`addCurioTag`增加同一批ID，客户端在注册事件里为每个ID调用一次`event.register(id, drawLantern)`。只装客户端渲染脚本不能让服务端接纳物品。没有安装对应模组时，不要直接注册不存在的ID。
+`scale(-0.60, -0.60, 0.60)`将模型绕Z轴旋转半圈并缩小到60%。方块原点在角上，沿三轴各移动半格后，中心与挂点重合。`finally`中的`popPose()`恢复变换，下一件饰品使用自己的坐标。
 
-如果整合包经常换模组，可以按路径筛选。把下面的**同一个函数分别放在两个文件顶层**。它只遍历注册表一次调用所需的候选，不要放进每帧调用的`drawLantern`里。
+`c.light`提供环境光照。模型本身不会照亮周围的方块。
+
+## 按名称匹配模组灯笼
+
+以下函数在服务端和客户端脚本中各定义一次。它在标签生成和渲染器注册时遍历物品注册表。
 
 ```js
 function eachBeltLantern(accept) {
@@ -91,16 +93,15 @@ function eachBeltLantern(accept) {
 }
 ```
 
-- 在服务端保留原来的数据事件，把标签回调里的手写名单**换成**`eachBeltLantern(id => event.addCurioTag('belt', id))`。
-- 在客户端保留`drawLantern`，把末尾两条`event.register(...)`**换成**`eachBeltLantern(id => event.register(id, drawLantern))`。
-- 首次调试可在标签事件中执行`eachBeltLantern(id => console.info(id))`查看名单。这个正则能覆盖`ruby_lantern`和`iron_bulb_lantern_white`，但它是名称筛选，不知道哪些是装饰方块或已经有原生渲染器。检查后再给整合包发布，必要时限定命名空间。
+`ruby_lantern`和`iron_bulb_lantern_white`都符合匹配规则。函数排除了南瓜灯和没有方块的物品。下面两处调用分别替代示例中列出的两个物品ID。
 
-纯物品灯笼不是`BlockItem`，上例有意跳过。需要物品模型，或需要保留附魔光效、物品专属模型时，改看[进阶：头饰和背饰](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Rendering)。某些依赖方块实体的特殊模型也不能只靠默认方块状态还原。
+| 位置 | 调用 |
+| --- | --- |
+| `ServerEvents.tags('item', …)` | `eachBeltLantern(id => event.addCurioTag('belt', id))` |
+| `CuriosJSEvents.registerRenderer` | `eachBeltLantern(id => event.register(id, drawLantern))` |
 
-## 为什么报`'belt' is not a valid enum constant`？
-
-`belt`是Curios槽位名，只用于槽位、标签和`pos.identifier()`判断。Minecraft物品渲染器接收的是`ItemDisplayContext`，例如`'fixed'`、`'ground'`、`'gui'`。它不认识腰带或项链。方块渲染器`renderSingleBlock`甚至不接收这个参数：**画在哪里靠矩阵，画什么靠模型**。
+`eachBeltLantern(id => console.info(id))`列出匹配结果。名称相符的装饰方块也可能入选，已有的渲染器会被覆盖。依赖方块实体的特殊外观可能需要额外的渲染逻辑。纯物品饰品可使用[头饰与背饰](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Rendering)中的`renderStatic`。
 
 ---
 
-[上一页：事件与死亡掉落](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Events) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [下一页：进阶：头饰和背饰](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Rendering)
+← [事件与死亡掉落](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Events) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index) · [头饰与背饰](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Rendering) →

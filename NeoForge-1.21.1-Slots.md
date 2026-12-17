@@ -1,10 +1,12 @@
-[首页](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [NeoForge 1.21.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Start) · KubeJSCurios 2.0
+[NeoForge 1.21.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Index) · [English](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Slots-EN)
 
-# 槽位、实体与标签
+# 槽位与标签
 
-本页所有代码放在`kubejs/server_scripts/`。先想好是要让所有玩家多一格，还是只在某件装备生效时多一格。前者用本页的数据事件，后者看[属性与扩容装备](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Attributes)。下列是独立方案；同名定义不要直接重复粘贴。
+槽位定义指定容量和显示方式，实体分配决定哪些生物拥有该槽位。默认校验器`curios:tag`按物品标签判断物品能否放入。
 
-## 方案一：新建两种槽，给不同生物使用
+`kubejs/server_scripts/slots.js`
+
+## 实体分配
 
 ```js
 ServerEvents.generateData('after_mods', event => {
@@ -25,9 +27,11 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-玩家有戒指位和铃铛位。牛羊得到铃铛位，但不会因此生成一个能右键打开的玩家背包，也不会自动得到铃铛。可用[查询和修改背包](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Inventory)中的查询确认实际容量。
+玩家有两个戒指位和一个铃铛位，牛和羊各有一个铃铛位。`farm_bells`只分配槽位，牛羊身上不会自动出现铃铛或背包界面。
 
-**按实体类型标签批量分配：** 给原例的数据事件增加下面这组分配，或单独放一段。需要先有`pack_bell`。链式`.entityTags()`传标签ID，不带`#`；写原生JSON时则用`#minecraft:raiders`。
+`.player()`等价于`.entities('minecraft:player')`。同一条链上的`entities`、`slots`和`validators`会合并并去重。重复列出`pack_ring`只分配一种槽位，格数由`size`决定。
+
+### 实体类型标签
 
 ```js
 ServerEvents.generateData('after_mods', event => {
@@ -36,11 +40,9 @@ ServerEvents.generateData('after_mods', event => {
 })
 ```
 
-`.player()`等同于`.entities('minecraft:player')`。同一条链的`.slots()`、`.entities()`、`.validators()`可以多次使用，重复条目只保留一次。`.size(1).size(2)`则以最后的2为准，不需要`.build()`。
+`minecraft:raiders`标签内的生物都获得`pack_bell`。`entityTags`接收标签ID，生成的JSON中对应`#minecraft:raiders`。
 
-## 方案二：调整整合包已有的戒指位
-
-下面只选**一种**写法。`ring`是槽位名，不是`curios:ring`。如果玩家还没有分配这个槽，保留第二行。
+## 现有槽位的容量
 
 ```js
 ServerEvents.generateData('after_mods', event => {
@@ -49,16 +51,18 @@ ServerEvents.generateData('after_mods', event => {
 })
 ```
 
-| 想要的结果 | 替换上面的第一行配置 | 注意 |
-| --- | --- | --- |
-| 至少两格 | `event.addCurioSlot('ring').size(2)` | 默认`SET`合并一般取较大的数量，已有四格不会缩成两格 |
-| 在基础数量上多一格 | `event.addCurioSlot('ring').operation('add').size(1)` | 参数是增量，不是总数 |
-| 在基础数量上减一格 | `event.addCurioSlot('ring').operation('remove').size(1)` | 传正数，不能用负的`size` |
-| 在本层重新定义为一格 | `event.addCurioSlot('ring').replace(true).size(1)` | 可能重置低优先级定义的其他选项，后续数据和装备还可改变容量 |
+`ring`是Curios预设槽位。默认的`SET`取各数据包声明的最大值。已有四格时，`.size(2)`仍保留四格。
 
-缩容前先取出可能受影响的物品，备份世界。**重复写同一个文件名**和**让Curios合并不同数据包**是两回事。前者在同一生成阶段会覆盖，例如两次`addCurioSlot('ring')`不能作为两次累加。给两组生物分别分配时选不同文件名，或合并到一条链。
+| `addCurioSlot('ring')`后续调用 | 效果 |
+| --- | --- |
+| `.size(2)` | 基础容量至少为2 |
+| `.operation('add').size(1)` | 基础容量增加1 |
+| `.operation('remove').size(1)` | 基础容量减少1，参数仍为正数 |
+| `.replace(true).size(1)` | 替换低优先级定义，重新设为1格，其他选项也可能重置 |
 
-## 方案三：外观、死亡保留和可见性
+同一生成阶段两次调用`addCurioSlot('ring')`会写入同一个文件，后一次覆盖前一次。在一条链中，`.size(1).size(2)`最终写入2。缩减容量可能影响多出的格子里已有的物品。
+
+## 显示与掉落规则
 
 ```js
 ServerEvents.generateData('after_mods', event => {
@@ -74,20 +78,21 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-| 方法 | 何时改 |
+`keepsake`接纳时钟，默认在死亡后保留。外观格只改变显示，时钟的属性仍由功能格提供。
+
+| 方法 | 作用 |
 | --- | --- |
-| `order(15)` | 调整在界面中的顺序，不是槽位下标 |
-| `icon('kubejs:slot/keepsake')` | 指向已提供的槽位图标资源。它不是物品ID；没有对应资源时先省略 |
-| `validators('curios:tag')` | 默认按标签检查。传入的是已注册校验器ID，不是想佩戴的物品名 |
-| `renderToggle(true)` | 提供显隐开关，不负责画模型 |
-| `addCosmetic(true)` | 加外观位，不等于再给一个属性位 |
-| `useNativeGui(false)` | 不走Curios原生界面展示；调试找不到格子时先删去这一项 |
-| `dropRule(...)` | `default`遵循默认规则，`always_keep`保留，`always_drop`掉落，`destroy`销毁。物品或事件也可另设规则 |
-| 分配链上的`replace(true)` | 用于实体分配数据，不是调整数量；只想追加时保留默认值 |
+| `order(15)` | 数值越小，在Curios界面中越靠前 |
+| `icon('kubejs:slot/keepsake')` | 引用资源包中的槽位图标 |
+| `validators('curios:tag')` | 通过已注册的校验器检查物品标签 |
+| `renderToggle(true)` | 显示渲染开关，物品外观由渲染器绘制 |
+| `addCosmetic(true)` | 添加外观格 |
+| `useNativeGui(false)` | 在Curios原生界面中隐藏该槽位 |
+| `dropRule(...)` | `default`沿用默认规则，`always_keep`保留，`always_drop`掉落，`destroy`销毁 |
 
-## 给一批物品加标签
+`addCurioEntity(...).replace(true)`作用于实体分配。[事件与死亡掉落](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Events)还包括按物品和佩戴位置设置死亡规则的示例。
 
-`addCurioTag`必须在物品标签事件里使用，至少传一个物品或物品标签。它返回原生`TagWrapper`，可继续`.add()`。下面假定已分配`pack_ring`：
+## 物品标签
 
 ```js
 ServerEvents.tags('item', event => {
@@ -96,9 +101,9 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-要排除一件物品，可在同一回调中用`event.remove('curios:pack_ring', 'minecraft:diamond')`。别误删整个公共标签；如果物品还来自嵌套标签或其他数据包，请检查最终结果。
+`addCurioTag`在物品标签事件中接收槽名和至少一个物品或标签，返回KubeJS的`TagWrapper`。这里的`pack_ring`接纳石英、青金石和追加的紫水晶碎片。`event.remove('curios:pack_ring', 'minecraft:diamond')`移除直接加入的钻石，其他嵌套标签仍可能包含它。
 
-## 高级：直接写Curios的JSON字段
+## JSON形式
 
 ```js
 ServerEvents.generateData('after_mods', event => {
@@ -116,8 +121,8 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-双参数形式不返回构建器，字段用原生下划线命名。条件可用`conditions`，本模组会转为`neoforge:conditions`，两个键不要同时写。 槽位名和分配文件名只能是单段小写字母、数字、点、下划线或连字符；不能以`_`开头、不能以`.json`结尾，也不能用`.`、`..`或路径。
+双参数形式直接写入Curios字段，返回值不能继续链式调用。`conditions`会转换为`neoforge:conditions`，两者互斥。槽位名和分配文件名可包含小写字母、数字、点、下划线和连字符。名称不能以`_`开头或以`.json`结尾，`.`和`..`也无效。
 
 ---
 
-[上一页：快速上手](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Start) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [下一页：新物品与现有饰品](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Items)
+← [紫水晶饰品](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Start) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Index) · [饰品能力](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Items) →

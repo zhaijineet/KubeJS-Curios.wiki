@@ -1,12 +1,12 @@
-[首页](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [NeoForge 1.21.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Start) · KubeJSCurios 2.0
+[NeoForge 1.21.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Index) · [English](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Rendering-EN)
 
-# 进阶：头饰和背饰
+# 头饰与背饰
 
-这页把紫水晶碎片显示在额前，把指南针显示在背后。适合没有方块模型的饰品。想挂一盏立体灯笼，请先看[实战：腰间双灯笼](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Lanterns)。
+紫水晶碎片随头部转动，指南针固定在背上。两个物品共用`renderPin`，区别在于跟随的模型部位和局部坐标。
 
-## 准备两个独立槽位
+## 展示槽位
 
-`kubejs/server_scripts/display_slots.js`：
+`kubejs/server_scripts/display_slots.js`
 
 ```js
 ServerEvents.generateData('after_mods', event => {
@@ -20,9 +20,11 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-## 一个绘制函数，两个挂点
+`brow`接纳紫水晶碎片，`cape_pin`接纳指南针。两个槽位都有独立的显隐开关。
 
-`kubejs/client_scripts/display_items.js`：
+## 物品模型
+
+`kubejs/client_scripts/display_items.js`
 
 ```js
 CuriosJSEvents.registerRenderer(event => {
@@ -59,13 +61,23 @@ CuriosJSEvents.registerRenderer(event => {
 })
 ```
 
-在这个版本中，使用`renderStatic`可以让游戏按物品栈选择模型，不要拼接物品模型资源名。 这里选的是带实体参数的重载。`false`表示不使用左手变换，最后一个参数是稳定的模型种子。模型材质、显示变换或其他模组仍可能改变最终朝向和尺寸。
+`onHead`为`true`时，挂点跟随`model.head`。为`false`时，挂点跟随`model.body`。`translateAndRotate`应用该部位当前的姿势，随后的`translate`在局部坐标中移动物品。
 
-**怎么测：** 第三人称正面看额饰，点头时应跟头转；背面看指南针，转头时它应留在背上。如果装备了披风、鞘翅或盔甲，先脱掉它们定位，再逐一穿回去调整。仅在第一人称看不到自身头饰，不代表注册失败。
+`renderStatic`根据`c.stack`选择物品模型。`'fixed'`指定物品的显示变换，`false`表示不使用左手变换，`entity.getId()`提供稳定的模型种子。`belt`这类Curios槽位名只用于`ctx.identifier()`判断。
 
-## 做一个轻微悬浮的额饰
+| 位置 | 模型部位 | 局部坐标示例 |
+| --- | --- | --- |
+| 头冠 | `model.head` | Y为`-0.55`，Z接近0 |
+| 胸针 | `model.body` | Y为`0.25`，Z为`-0.17` |
+| 背饰 | `model.body` | 正Z朝向背部，增大Z可避开胸甲 |
+| 手腕 | `model.rightArm`或`model.leftArm` | 正Y沿手臂向下，挂件随手臂摆动 |
+| 肩饰 | `model.body` | X偏向一侧，Y接近0 |
 
-把上例紫水晶的`event.register`替换成下面这一段。它仍要放在同一个`registerRenderer`回调中，复用`renderPin`。
+这些坐标以标准人形模型为例。部件姿势已包括潜行动作，再调用`CuriosRenderer.translateIfSneaking`或`rotateIfSneaking`可能产生重复偏移。
+
+## 悬浮效果
+
+这段注册代码替代上例中紫水晶的`event.register`，与`renderPin`位于同一个回调中。
 
 ```js
 event.register('minecraft:amethyst_shard', c => {
@@ -74,34 +86,20 @@ event.register('minecraft:amethyst_shard', c => {
 })
 ```
 
-`0.12`控制速度，`0.025`控制幅度。不要每帧向全局计数器加1，否则帧率、场景中玩家数量都会影响速度。若只在走路时摆动，可把`bob`换成`Math.sin(c.limbSwing) * c.limbSwingAmount * 0.04`。
+`ageInTicks`决定动画进度，`0.12`控制速度，`0.025`控制振幅。将偏移量改为`Math.sin(c.limbSwing) * c.limbSwingAmount * 0.04`后，饰品只在行走时摆动。
 
-## 想画在手腕、胸前或肩上？
+## 渲染上下文
 
-先选择对应的`ModelPart`，调用一次`translateAndRotate`，再调该部位的局部坐标。
-
-| 目标 | 挂点 | 先尝试的调整 |
-| --- | --- | --- |
-| 头冠 | `model.head` | Y改到约`-0.55`，Z靠近0；不要再重复应用`headPitch` |
-| 胸针 | `model.body` | Y约`0.25`，Z约`-0.17`；穿胸甲时往前挪 |
-| 背饰 | `model.body` | Z改成正数；必要时按物品模型旋转朝向 |
-| 手腕 | `model.rightArm`或`model.leftArm` | Y沿手臂向下移，左右镜像；走路测试是否跟随摆臂 |
-| 肩饰 | `model.body` | X移向一侧，Y靠近0；想跟手臂抬起再选手臂挂点 |
-
-这是标准人形模型下的起点。非人形模型不保证有这些字段，所以先判断模型类型。`CuriosRenderer.translateIfSneaking`和`rotateIfSneaking`适用于需要自己补偿姿势的方案；已经跟随部件时不要重复补偿。
-
-## 回调参数速查
-
-| 字段 | 用处 |
+| 字段 | 含义 |
 | --- | --- |
-| `stack`、`slotContext` | 当前展示的栈、佩戴者、槽名、下标、外观位与显隐状态 |
-| `matrixStack`、`renderLayerParent` | 本次的姿态矩阵与父渲染器；从后者的`getModel()`选部位 |
-| `renderTypeBuffer`、`light` | 共享的绘制缓冲和打包光照；覆盖贴图用`OverlayTexture.NO_OVERLAY` |
-| `limbSwing`、`limbSwingAmount` | 行走相位与幅度 |
-| `partialTicks`、`ageInTicks` | 帧间插值与动画时间；不要对已经插值的时间再加一次插值 |
-| `netHeadYaw`、`headPitch` | 头部相对偏航与俯仰；手算旋转时注意角度和弧度区别 |
+| `stack`、`slotContext` | 展示物品、佩戴者、槽位和显隐状态 |
+| `matrixStack`、`renderLayerParent` | 当前姿态矩阵和父渲染器 |
+| `renderTypeBuffer`、`light` | 共享缓冲区和打包光照值 |
+| `limbSwing`、`limbSwingAmount` | 行走相位和幅度 |
+| `partialTicks`、`ageInTicks` | 帧间插值和动画时间 |
+| `netHeadYaw`、`headPitch` | 头部相对偏航角和俯仰角 |
 
-## 暂时禁用某件饰品的渲染
+## 移除渲染器
 
 ```js
 CuriosJSEvents.registerRenderer(event => {
@@ -109,10 +107,10 @@ CuriosJSEvents.registerRenderer(event => {
 })
 ```
 
-把它当作独立方案，不要和指南针注册示例同时运行。`register`和`remove`的键是**物品**，不是槽位。同一物品需要在多个槽显示时，在一个渲染回调里根据`slotContext.identifier()`分支，不能指望多次注册叠加。只想替换时直接`register`即可。
+这段独立脚本移除指南针的饰品渲染器。`register`和`remove`都以物品为键。同一物品在不同槽位使用不同外观时，同一个回调根据`slotContext.identifier()`选择模型。提前返回会跳过绘制，原渲染器不会自动运行。
 
-脚本覆盖某件物品后，在其他槽位提前`return`也不会自动绘制原模组的外观。想恢复原状，删掉对应注册或移除语句，在世界内重新加载客户端脚本。模组只恢复仍由脚本控制的条目；其他模组之后另行接管的条目不会被强制覆盖。仍有异常时完全重启客户端，并逐个排除资源包和渲染模组。
+在世界内重载客户端脚本时，KubeJSCurios恢复仍由脚本控制的条目，再执行当前注册代码。删去移除语句后，原先的渲染器可以恢复，其他模组后来接管的条目保持不变。
 
 ---
 
-[上一页：实战：腰间双灯笼](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Lanterns) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [下一页：补全与排错](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Troubleshooting)
+← [腰间灯笼](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Lanterns) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Index) · [补全与排错](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Troubleshooting) →

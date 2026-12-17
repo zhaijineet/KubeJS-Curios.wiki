@@ -1,0 +1,58 @@
+[Forge 1.20.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index-EN) · [简体中文](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Start)
+
+# An Amethyst Curio
+
+Players have two `crystal` slots. Each slot holding an amethyst shard adds 1 to attack speed.
+
+## Slots and item tags
+
+`kubejs/server_scripts/crystal_slots.js`
+
+```js
+ServerEvents.highPriorityData(event => {
+  event.addCurioSlot('crystal').size(2)
+  event.addCurioEntity('crystal_players').player().slots('crystal')
+})
+
+ServerEvents.tags('item', event => {
+  event.addCurioTag('crystal', 'minecraft:amethyst_shard')
+})
+```
+
+`.size(2)` sets the number of slots. `crystal_players` names the assignment file, and `.player()` selects the entity type. `addCurioTag` adds the shard to the `curios:crystal` item tag, so players can drag a shard into either slot.
+
+## Attack speed
+
+`kubejs/startup_scripts/crystal_effect.js`
+
+```js
+ItemEvents.modification(event => {
+  event.modify('minecraft:amethyst_shard', item => {
+    item.wrapCurioCapability(
+      CurioCapability.create()
+        .canEquipFromUse(() => true)
+        .addAttribute('minecraft:generic.attack_speed', 'kubejs:crystal_speed', 1, 'addition')
+    )
+  })
+})
+```
+
+`wrapCurioCapability` preserves the item's other callbacks. `canEquipFromUse` allows right-click equipping. `addAttribute` gives each equipped position its own attack speed modifier.
+
+With a base attack speed of 4 and no other modifiers, a shard in each slot raises the value to 6. Removing one shard brings it down to 5. Removing both restores 4. The command `/attribute @s minecraft:generic.attack_speed get` reports the current value.
+
+The bonus applies wherever the shard can be equipped. The amethyst example in [Attribute and Slot Modifiers](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes-EN) limits it to the first `crystal` slot.
+
+## Script loading
+
+| Directory | Contents | Loaded on |
+| --- | --- | --- |
+| `kubejs/startup_scripts/` | Item registration and curio capabilities | Game or server startup |
+| `kubejs/server_scripts/` | Slots, tags and server events | World load or `/reload` |
+| `kubejs/client_scripts/` | Curio renderers | Each client's startup or client script reload |
+
+KubeJSCurios 2.0.0 requires at least Forge `47.4.0`, KubeJS `2001.6.5-build.26`, Rhino `2001.2.3-build.10`, and Curios `5.14.1+1.20.1` on both the client and the server. Optional editor support is covered in [Completions and Troubleshooting](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Troubleshooting-EN).
+
+---
+
+[Contents](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index-EN) · [Slots and Tags](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Slots-EN) →

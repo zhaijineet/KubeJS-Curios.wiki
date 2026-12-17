@@ -1,10 +1,12 @@
-[首页](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [Forge 1.20.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Start) · KubeJSCurios 2.0
+[Forge 1.20.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index) · [English](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Inventory-EN)
 
-# 查询和修改背包
+# 饰品背包
 
-`entity.curios()`适用于生物实体，包括玩家。下面用`kubejs/server_scripts/`演示；`player`和`entity`来自事件，不是无处不在的全局变量。
+`entity.curios()`提供当前生物的Curios背包、已装备物品和槽位修饰符。以下示例在服务端运行。
 
-## 登录时诊断：有槽吗？戴上了吗？
+## 槽位与容量
+
+`kubejs/server_scripts/inventory.js`
 
 ```js
 PlayerEvents.loggedIn(event => {
@@ -24,9 +26,9 @@ PlayerEvents.loggedIn(event => {
 })
 ```
 
-已注册不等于分配给玩家，已分配也不等于有可用容量。`getSlotCount('不存在的名称')`返回0。下标范围是0到数量减1，不要把整个背包总格数当成某类槽的上限。
+以[紫水晶饰品](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Start)为例，`getRegisteredSlotTypes()`列出世界中的所有槽位类型，`getEntitySlotTypes()`只列出分配给这名玩家的类型。`getSlotCount('crystal')`返回2，两个位置的下标分别是0和1。没有该槽位时，结果为0。
 
-## 查询同名物品、任意匹配和套装
+## 物品查询
 
 ```js
 PlayerEvents.loggedIn(event => {
@@ -50,19 +52,20 @@ PlayerEvents.loggedIn(event => {
 })
 ```
 
-| 问题 | 方法与结果 |
+`gem`匹配紫水晶碎片或钻石。玩家佩戴两颗紫水晶时，`findWhere(gem)`返回两个结果。只有两种物品各佩戴至少一件，才会记录套装已集齐。
+
+| 查询 | 返回值 |
 | --- | --- |
-| 只关心是否有？ | `isEquippedItem(id)`或`isEquippedWhere(predicate)`返回布尔值 |
-| 只找第一件？ | `findFirstByItem(id)`、`findFirstWhere(predicate)`返回`Optional<SlotResult>`；先`isPresent()`或直接`ifPresent` |
-| 要遍历多件？ | `findByItem(id)`、`findWhere(predicate)`、`findInSlots(...names)`返回Java列表；`size()`统计命中的位置数，不是物品总件数 |
-| 知道槽名和下标？ | `findAt(name, index)`返回可选结果；`getEquippedStack`在无结果时返回空栈 |
-| 某物品可用于哪些槽？ | `getSlotTypesForStack(Item.of('minecraft:diamond'))`查看候选类型；最终能否装备还受当前玩家和事件约束 |
-| 查能力？ | `findCapability(stack)`返回`LazyOptional`，用`isPresent()`判断；存在能力不代表已经装备 |
-| 对接原生API？ | `findRegisteredSlotType`、`findSlotHandler`、`findInventory`、`findEquipmentHandler`为可选值；`getSlotHandlers()`列出处理器；`requireInventory()`和`requireEquipmentHandler()`在缺失时抛错 |
+| `isEquippedItem(id)`、`isEquippedWhere(filter)` | 是否存在匹配的装备 |
+| `findFirstByItem(id)`、`findFirstWhere(filter)` | 第一项`Optional<SlotResult>`。有结果时才执行`ifPresent` |
+| `findByItem(id)`、`findWhere(filter)`、`findInSlots(...names)` | 匹配位置的列表。每项提供`stack()`和`slotContext()` |
+| `findAt(name, index)`、`getEquippedStack(name, index)` | 前者返回可选结果，后者在没有物品时返回空栈 |
+| `getSlotTypesForStack(stack)` | 物品可用的候选槽位，实际佩戴仍受事件限制 |
+| `findCapability(stack)` | `LazyOptional`，`isPresent()`表示物品具备饰品能力 |
 
-## 只给特定玩家一个奖励格
+`findRegisteredSlotType`、`findSlotHandler`、`findInventory`和`findEquipmentHandler`返回可选值。`getSlotHandlers()`列出当前处理器。`requireInventory()`和`requireEquipmentHandler()`在对应背包缺失时抛出异常。
 
-在任务完成回调里调用`grantRing(event.player)`，撤销时调`revokeRing(event.player)`。这是两个工具函数，**不会在加载脚本时自动给全服发奖励**。前提是已经分配`pack_ring`。用你自己的固定奖励标识，发放和撤销必须一致。
+## 单个玩家的槽位奖励
 
 ```js
 function grantRing(player) {
@@ -78,13 +81,13 @@ function revokeRing(player) {
 }
 ```
 
-- 永久修饰符会保存；临时需求改用同签名的`addTransientSlotModifier`。临时不是倒计时，结束时仍要撤销，重登后按规则重新计算。任务系统应自己记录已领取状态，不要在每个游戏刻重复发放。
-- 如果加成来源于一个实际槽位，用`gear.slotUuid('pouch', 0)`和`gear.slotUuid('pouch', 1)`区分两个来源。装备自身提供的容量，优先用[属性与扩容装备](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes)的槽位属性，让Curios管理移除。
-- 用`getSlotModifiers('pack_ring')`、`getPermanentSlotModifiers('pack_ring')`、`getSlotModifiersByOperation('pack_ring', 'addition')`或`getAllSlotModifiers()`查来源。批量接口`addPermanentSlotModifiers`、`addTransientSlotModifiers`、`removeSlotModifiers`接受原生`Multimap`。不要用`clearSlotModifiers()`撤销自己的奖励，它也会波及别的来源。
+任务完成回调调用`grantRing(event.player)`时，玩家已有的`pack_ring`多出一格。`revokeRing(event.player)`使用相同的标识撤销这一格。定义这两个函数本身不会发放奖励。
 
-## 管理员测试：只向空格写入一件样品
+永久修饰符随存档保存。`addTransientSlotModifier`接受相同参数，效果不写入存档，也没有自动倒计时。`gear.slotUuid('pouch', 0)`和`gear.slotUuid('pouch', 1)`可区分两个来源位置。
 
-仅在测试服的受控命令或调试回调里调用`placeTestCrystal(player)`。先按[快速上手](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Start)完成槽位和物品配置。
+`getSlotModifiers`、`getPermanentSlotModifiers`和`getSlotModifiersByOperation`按槽位查询。`getAllSlotModifiers()`返回全部修饰符。批量增删方法`addPermanentSlotModifiers`、`addTransientSlotModifiers`和`removeSlotModifiers`接收`Multimap`。`clearSlotModifiers()`会同时清除其他来源的加成。
+
+## 向空格写入物品
 
 ```js
 function placeTestCrystal(player) {
@@ -96,8 +99,10 @@ function placeTestCrystal(player) {
 }
 ```
 
-这里是在**创建**物品，不会从玩家手里扣除。直接设置不是一次玩家拖放操作，不应依赖它替你校验装备条件、返还旧物品或完成原子交换。生存服优先让玩家正常佩戴，不要把这段绑定到高频事件或每次登录。
+调试命令调用`placeTestCrystal(player)`时，函数仅在第一格存在且为空时创建一颗紫水晶碎片。它读取写入结果，成功时返回`true`。
+
+`setEquippedStack`直接设置目标格。它不会扣除玩家手里的物品，也不会自动返还被覆盖的物品。示例中的空格检查保留了已有装备。
 
 ---
 
-[上一页：属性与扩容装备](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [下一页：事件与死亡掉落](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Events)
+← [属性与槽位修饰符](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index) · [事件与死亡掉落](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Events) →

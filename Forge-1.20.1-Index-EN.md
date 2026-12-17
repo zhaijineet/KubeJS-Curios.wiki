@@ -1,0 +1,26 @@
+[KubeJSCurios 2.0](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [简体中文](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index)
+
+# Forge 1.20.1
+
+KubeJSCurios 2.0 adds Curios slots, item behavior and renderers to KubeJS.
+
+## Getting Started
+
+- [An Amethyst Curio](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Start-EN)
+
+## Equipment
+
+- [Slots and Tags](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Slots-EN)
+- [Curio Capabilities](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Items-EN)
+- [Attribute and Slot Modifiers](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes-EN)
+- [Curios Inventory](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Inventory-EN)
+- [Events and Death Drops](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Events-EN)
+
+## Rendering
+
+- [Belt Lanterns](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Lanterns-EN)
+- [Head and Back Accessories](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Rendering-EN)
+
+## Reference
+
+- [Completions and Troubleshooting](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Troubleshooting-EN)

@@ -1,12 +1,12 @@
-[首页](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [NeoForge 1.21.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Start) · KubeJSCurios 2.0
+[NeoForge 1.21.1](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Index) · [English](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Items-EN)
 
-# 新物品与现有饰品
+# 饰品能力
 
-**决定用哪种方法：** 新物品通常用`setCurioCapability`。给另一个模组的饰品加效果，优先用`wrapCurioCapability`。只想放进某个格子，先看[槽位、实体与标签](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Slots)，不需要复制全部回调。
+`CurioCapability.create()`定义物品在佩戴、取下和每个游戏刻的行为。`setCurioCapability`替换原有能力，`wrapCurioCapability`保留未覆盖的回调。
 
-## 制作一枚雪地护符
+## 雪地护符
 
-`kubejs/startup_scripts/snow_charm.js`：
+`kubejs/startup_scripts/snow_charm.js`
 
 ```js
 StartupEvents.registry('item', event => {
@@ -29,7 +29,9 @@ StartupEvents.registry('item', event => {
 })
 ```
 
-`kubejs/server_scripts/snow_charm.js`：
+`kubejs:snow_charm`使用雪球贴图，每组最多一件。`canWalkOnPowderedSnow`允许佩戴者在细雪上行走。这个效果不提供通用的冰冻伤害免疫。
+
+`kubejs/server_scripts/snow_charm.js`
 
 ```js
 ServerEvents.generateData('after_mods', event => {
@@ -41,11 +43,13 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-完整重启后执行`/give @s kubejs:snow_charm`，手动放进`snow`。在安全的测试区，对比佩戴前后走上细雪的表现。不要把行走能力理解为免疫一切冰冻伤害。
+`curios:snow`标签将护符关联到`snow`槽。`/give @s kubejs:snow_charm`给予一枚护符。戴上和取下时，服务端日志分别记录新物品和旧物品。
 
-## 给已有物品追加行为，不抹掉原效果
+两个回调的参数顺序都是`(ctx, oldStack, newStack)`。`ctx.entity()`返回佩戴者，`ctx.identifier()`和`ctx.index()`分别返回槽名和从0开始的下标。`ctx.cosmetic()`表示外观格，`ctx.visible()`表示当前可见状态。
 
-下列例子均放在`startup_scripts`，假定物品已经能放进目标槽。将示例ID换成整合包中实际存在的饰品。
+## 时钟的周期回血效果
+
+`kubejs/startup_scripts/clock.js`
 
 ```js
 ItemEvents.modification(event => {
@@ -69,19 +73,19 @@ ItemEvents.modification(event => {
 })
 ```
 
-每100个游戏刻检查一次，在正常速度下约5秒；回复1点生命即半颗心。检查按佩戴者的游戏刻计数对齐，刚戴上时可能不到5秒就触发。每个装备实例都运行一次，佩戴多个可能叠加。不要在每个游戏刻扫描所有玩家或发聊天消息。
+时钟使用[槽位与标签](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Slots)中的`keepsake`槽。`afterTick`在原有逻辑结束后运行。每当`wearer.tickCount`是100的倍数，生命值未满的佩戴者回复1点生命，约每5秒半颗心。计时从实体生成时开始，因此第一次回复可能更早。多件时钟分别生效。
 
-| 目标 | 选用的写法 |
+| 回调 | 包装已有饰品时的行为 |
 | --- | --- |
-| 替换整套能力 | `setCurioCapability(...)`会舍弃之前的脚本层，不再委托给原饰品 |
-| 保留原逻辑后再做事 | `wrapCurioCapability(...)`配`afterTick`、`afterEquip`、`afterUnequip` |
-| 只替换某个回调 | 包装时指定`curioTick`、`onEquip`或`onUnequip`，未指定的仍可委托 |
-| 禁用原来某个动作 | 包装时用`clearCurioTick()`、`clearOnEquip()`或`clearOnUnequip()`；其他动作不受影响 |
-| 多次修改同一物品 | 注意声明顺序，后面的`set`会清掉前面的包装；同一构建器重复设同一动作以最后一次为准 |
+| `afterTick`、`afterEquip`、`afterUnequip` | 在对应动作之后追加逻辑 |
+| `curioTick`、`onEquip`、`onUnequip` | 替换对应动作 |
+| `clearCurioTick()`、`clearOnEquip()`、`clearOnUnequip()` | 将对应动作替换为空操作 |
 
-**参数顺序：** 两个装备回调都是`(槽位, 旧栈, 新栈)`。戴上时自己的物品是第三个参数，取下时是第二个。空位对应空栈。`ctx.entity()`是佩戴者，`ctx.identifier()`是槽名，`ctx.index()`从0起，`ctx.cosmetic()`和`ctx.visible()`用于区分外观和可见状态。
+同一构建器里重复设置同一动作，最后一次生效。后续的`setCurioCapability`会清除之前的包装。
 
-## 只准单个放入、只准第一格、潜行才能取下
+## 佩戴条件
+
+`kubejs/startup_scripts/emerald.js`
 
 ```js
 ItemEvents.modification(event => {
@@ -98,11 +102,13 @@ ItemEvents.modification(event => {
 })
 ```
 
-这段假定`pack_ring`只分配给玩家。测试取下限制时先用空白存档，保留创造模式出口；如果背包界面不传潜行状态，删掉限制并重启再取下。`canEquipFromUse`只允许尝试右键佩戴，不能替代物品标签，也不保证胜过方块放置等原有交互。
+玩家只能将单颗绿宝石放在`pack_ring`的第一格。取下时要求玩家潜行或处于创造模式。`canEquipFromUse`允许右键尝试佩戴，物品标签和装备判定仍然生效。
 
-要动态决定物品栈是否提供能力，可用`.hasCurioCapability(stack => stack.getCount() === 1)`。它控制的是**整条能力链是否可用**，不是拒绝装备的同义词。要禁止佩戴，请用`canEquip`或[事件与死亡掉落](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Events)。
+`.hasCurioCapability(stack => stack.getCount() === 1)`控制整个物品栈是否提供能力。`canEquip`只控制佩戴判定。
 
-## 工具提示和常见被动能力
+## 金锭的被动效果与提示
+
+`kubejs/startup_scripts/gold.js`
 
 ```js
 ItemEvents.modification(event => {
@@ -120,15 +126,19 @@ ItemEvents.modification(event => {
 })
 ```
 
-`modifyAttributesTooltip`与`modifySlotsTooltip`参数相同，都要返回文本列表。只改提示不会改变真实属性。`isEnderMask`处理注视末影人，不保证已被激怒的生物停止攻击。
+`head`槽已分配给玩家时，物品标签事件中的`event.addCurioTag('head', 'minecraft:gold_ingot')`允许玩家将金锭戴在头部。佩戴的金锭使猪灵保持中立。只有戴在`head`槽时，`isEnderMask`才会阻止注视行为激怒末影人。`modifySlotsTooltip`和`modifyAttributesTooltip`都接收`(lines, tooltipContext, stack)`并返回文本列表。修改提示不会改变实际属性。
 
-## 其他回调速查
+## 其他回调
 
-- `onEquipFromUse((ctx, stack) => …)`处理使用物品装备的动作；`modifyEquipSound((ctx, stack) => …)`应返回Curios的`ICurio.SoundInfo`，不是声音ID字符串。
-- `modifyFortuneLevel((ctx, loot, stack) => 1)`与`modifyLootingLevel((ctx, loot, stack) => 1)`分别设置该饰品在相关计算中返回的时运、抢夺值；先确认目标掉落逻辑会查询Curios。抢夺计算中的`loot`可能为空。
-- `curioBreak((ctx, stack) => …)`接收损坏回调，不会自动消耗耐久。`dropRule`和`canDrop`见[事件与死亡掉落](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Events)。
-- `canSync((ctx, stack) => …)`、`writeSyncData((ctx, stack) => …)`与`readSyncData((ctx, data, stack) => …)`用于Curios额外同步。写回调返回`CompoundTag`，读取端按相同键和类型解析。只为渲染现有物品栈通常不需要自定义同步。
+| 回调 | 用途 |
+| --- | --- |
+| `onEquipFromUse`、`modifyEquipSound` | 处理右键佩戴，声音回调返回`ICurio.SoundInfo` |
+| `modifyFortuneLevel((ctx, loot, stack) => 1)` | 为查询Curios的掉落逻辑提供时运等级 |
+| `modifyLootingLevel((ctx, loot, stack) => 1)` | 提供抢夺等级，`loot`可能为空 |
+| `curioBreak` | 响应损坏事件，耐久消耗由物品逻辑处理 |
+| `canSync`、`writeSyncData`、`readSyncData` | 控制额外同步，写回调返回`CompoundTag`，读回调接收`(ctx, data, stack)` |
+| `dropRule`、`canDrop` | 设置[事件与死亡掉落](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Events)中的物品死亡规则 |
 
 ---
 
-[上一页：槽位、实体与标签](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Slots) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Home) · [下一页：属性与扩容装备](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Attributes)
+← [槽位与标签](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Slots) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Index) · [属性与槽位修饰符](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Attributes) →
