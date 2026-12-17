@@ -26,33 +26,30 @@ ServerEvents.tags('item', event => {
 `kubejs/client_scripts/belt_lanterns.js`
 
 ```js
+let HumanoidModel = Java.loadClass('net.minecraft.client.model.HumanoidModel')
+let BlockItem = Java.loadClass('net.minecraft.world.item.BlockItem')
+
 CuriosJSEvents.registerRenderer(event => {
-  const Humanoid = Java.loadClass('net.minecraft.client.model.HumanoidModel')
-  const BlockItem = Java.loadClass('net.minecraft.world.item.BlockItem')
-
   function drawLantern(c) {
-    const pos = c.slotContext
+    let pos = c.slotContext
     if (pos.identifier() !== 'belt' || !pos.visible()) return
-    const item = c.stack.getItem()
-    const model = c.renderLayerParent.getModel()
-    if (!(item instanceof BlockItem) || !(model instanceof Humanoid)) return
+    let item = c.stack.getItem()
+    let model = c.renderLayerParent.getModel()
+    if (!(item instanceof BlockItem) || !(model instanceof HumanoidModel)) return
 
-    const pose = c.matrixStack
-    const side = pos.index() % 2 === 0 ? 1 : -1
-    const row = Math.floor(pos.index() / 2)
+    let pose = c.matrixStack
+    let side = pos.index() % 2 === 0 ? 1 : -1
+    let row = Math.floor(pos.index() / 2)
     pose.pushPose()
-    try {
-      model.body.translateAndRotate(pose)
-      pose.translate(side * 0.32, 0.73 + row * 0.32, -0.08)
-      pose.scale(-0.60, -0.60, 0.60)
-      pose.translate(-0.5, -0.5, -0.5)
-      Client.getBlockRenderer().renderSingleBlock(
-        item.getBlock().defaultBlockState(), pose, c.renderTypeBuffer,
-        c.light, OverlayTexture.NO_OVERLAY
-      )
-    } finally {
-      pose.popPose()
-    }
+    model.body.translateAndRotate(pose)
+    pose.translate(side * 0.32, 0.73 + row * 0.32, -0.08)
+    pose.scale(-0.60, -0.60, 0.60)
+    pose.translate(-0.5, -0.5, -0.5)
+    Client.getBlockRenderer().renderSingleBlock(
+      item.getBlock().defaultBlockState(), pose, c.renderTypeBuffer,
+      c.light, OverlayTexture.NO_OVERLAY
+    )
+    pose.popPose()
   }
 
   event.register('minecraft:lantern', drawLantern)
@@ -72,23 +69,24 @@ CuriosJSEvents.registerRenderer(event => {
 
 `side`让相邻两盏灯左右对称，`row`每两格增加一行。`pos`声明后的`if (pos.index() > 1) return`可将显示数量限制为两盏。
 
-`scale(-0.60, -0.60, 0.60)`将模型绕Z轴旋转半圈并缩小到60%。方块原点在角上，沿三轴各移动半格后，中心与挂点重合。`finally`中的`popPose()`恢复变换，下一件饰品使用自己的坐标。
+`scale(-0.60, -0.60, 0.60)`将模型绕Z轴旋转半圈并缩小到60%。方块原点在角上，沿三轴各移动半格后，中心与挂点重合。`pushPose()`保存当前矩阵，绘制结束后的`popPose()`恢复矩阵。槽位、可见性和模型检查都在`pushPose()`之前完成。
 
 `c.light`提供环境光照。模型本身不会照亮周围的方块。
 
 ## 按名称匹配模组灯笼
 
-以下函数在服务端和客户端脚本中各定义一次。它在标签生成和渲染器注册时遍历物品注册表。
+服务端和客户端的灯笼脚本各自在文件开头加载类并定义`eachBeltLantern`。标签生成和渲染器注册时，该函数遍历物品注册表。
 
 ```js
+let Registry = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+let LanternBlockItem = Java.loadClass('net.minecraft.world.item.BlockItem')
+
 function eachBeltLantern(accept) {
-  const Registry = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
-  const BlockItem = Java.loadClass('net.minecraft.world.item.BlockItem')
   Registry.ITEM.keySet().forEach(key => {
-    const path = String(key.getPath())
+    let path = String(key.getPath())
     if (!/(^|_)lantern(_|$)/.test(path)) return
     if (path === 'jack_o_lantern') return
-    if (Registry.ITEM.get(key) instanceof BlockItem) accept(String(key))
+    if (Registry.ITEM.get(key) instanceof LanternBlockItem) accept(String(key))
   })
 }
 ```

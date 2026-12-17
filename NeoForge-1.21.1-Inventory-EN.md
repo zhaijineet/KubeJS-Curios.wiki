@@ -10,7 +10,7 @@
 
 ```js
 PlayerEvents.loggedIn(event => {
-  const gear = event.player.curios()
+  let gear = event.player.curios()
   if (!gear.hasInventory()) {
     console.info('Player has no Curios inventory')
     return
@@ -20,7 +20,7 @@ PlayerEvents.loggedIn(event => {
   console.info('Visible/total = ' + gear.getVisibleSlotCount() + '/' + gear.getTotalSlotCount())
   console.info('Crystal slots = ' + gear.getSlotCount('crystal'))
   if (gear.getSlotCount('crystal') > 0) {
-    const first = gear.getEquippedStack('crystal', 0)
+    let first = gear.getEquippedStack('crystal', 0)
     console.info(first.isEmpty() ? 'First slot is empty' : 'First slot = ' + first.id)
   }
 })
@@ -32,19 +32,19 @@ In [An Amethyst Curio](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge
 
 ```js
 PlayerEvents.loggedIn(event => {
-  const gear = event.player.curios()
-  const id = 'minecraft:amethyst_shard'
-  const gem = s => s.id === id || s.id === 'minecraft:diamond'
+  let gear = event.player.curios()
+  let id = 'minecraft:amethyst_shard'
+  let gem = s => s.id === id || s.id === 'minecraft:diamond'
   if (gear.isEquippedItem(id)) console.info('Amethyst equipped')
   if (gear.isEquippedWhere(gem)) console.info('At least one gem equipped')
   if (gear.isEquippedItem(id) && gear.isEquippedItem('minecraft:diamond')) {
     console.info('Both gems equipped')
   }
   gear.findFirstByItem(id).ifPresent(hit => {
-    const pos = hit.slotContext()
+    let pos = hit.slotContext()
     console.info('First amethyst at ' + pos.identifier() + '/' + pos.index())
   })
-  const hits = gear.findWhere(gem)
+  let hits = gear.findWhere(gem)
   for (let i = 0; i < hits.size(); i++) {
     console.info(hits.get(i).stack().id)
   }
@@ -69,13 +69,13 @@ The `gem` predicate matches amethyst shards and diamonds. Two equipped shards pr
 
 ```js
 function grantRing(player) {
-  const gear = player.curios()
+  let gear = player.curios()
   if (!gear.hasInventory() || !gear.findSlotHandler('pack_ring').isPresent()) return
   gear.addPermanentSlotModifier('pack_ring', 'kubejs:quest/first_ring', 1, 'add_value')
 }
 
 function revokeRing(player) {
-  const gear = player.curios()
+  let gear = player.curios()
   if (!gear.hasInventory()) return
   gear.removeSlotModifier('pack_ring', 'kubejs:quest/first_ring')
 }
@@ -91,7 +91,7 @@ Permanent modifiers persist across saves. `addTransientSlotModifier` takes the s
 
 ```js
 function placeTestCrystal(player) {
-  const gear = player.curios()
+  let gear = player.curios()
   if (!gear.hasInventory() || gear.getSlotCount('crystal') < 1) return false
   if (!gear.getEquippedStack('crystal', 0).isEmpty()) return false
   gear.setEquippedStack('crystal', 0, Item.of('minecraft:amethyst_shard'))

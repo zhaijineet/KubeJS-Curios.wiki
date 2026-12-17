@@ -4,9 +4,13 @@
 
 ## Slot completion
 
-The optional `@CurioSlots` snippet is available with ProbeJS `8.0.3`. Expanding it in VS Code after `.slots(` opens a list of slot names. Selecting `crystal` produces `.slots("crystal")`, including the quotes.
+With ProbeJS `8.0.3`, `/probejs` opens the export screen. The **Dump** button exports type declarations and VS Code snippets. The command requires permission level 2.
 
-The sorted list reflects all slot types registered when ProbeJS exports its data, including types the player does not have. An empty registry produces no snippet. New slots become available after world load or `/reload`. A subsequent `/probejs dump` refreshes the workspace snippets. Method completion uses type declarations and works independently.
+For example, after adding a `crystal` slot, `/reload` loads its definition into Curios. The next export adds `crystal` to the `@CurioSlots` suggestions.
+
+The VS Code workspace is the game instance folder containing `kubejs`. Expanding `@CurioSlots` after `.slots(` and selecting `crystal` produces `.slots("crystal")`, including the quotes.
+
+The list contains all slots registered with Curios at export time, sorted by name, including slots the player does not have. KubeJSCurios skips the snippet when the registry is empty. Method completion uses the type declarations independently.
 
 ## Diagnostic logs
 
@@ -14,8 +18,8 @@ The sorted list reflects all slot types registered when ProbeJS exports its data
 
 ```js
 PlayerEvents.loggedIn(event => {
-  const a = event.player.curios()
-  const stack = Item.of('minecraft:amethyst_shard')
+  let a = event.player.curios()
+  let stack = Item.of('minecraft:amethyst_shard')
   console.info('Slot registered = ' + a.findRegisteredSlotType('crystal').isPresent())
   console.info('Assigned to player = ' + a.getEntitySlotTypes().containsKey('crystal'))
   console.info('Slot count = ' + a.getSlotCount('crystal'))

@@ -4,9 +4,13 @@
 
 ## 槽位补全
 
-ProbeJS `8.0.3`提供可选的`@CurioSlots`片段。VS Code在`.slots(`后展开该片段时会显示槽位列表。选中`crystal`后，结果为`.slots("crystal")`，引号由片段提供。
+ProbeJS `8.0.3`的`/probejs`命令会打开导出界面。点击**Dump**即可导出类型声明和VS Code片段。该命令需要2级权限。
 
-候选项来自导出时Curios已注册的槽位，按名称排序。列表包含未分配给玩家的槽位。空列表不会生成片段。新增槽位在世界加载数据或执行`/reload`后生效，随后执行`/probejs dump`会更新工作区片段。链式方法补全来自类型声明，可以独立于片段生效。
+例如，新增`crystal`槽位后，`/reload`让Curios加载新定义。再次导出后，`@CurioSlots`的候选列表就会包含`crystal`。
+
+VS Code以包含`kubejs`目录的游戏实例文件夹为工作区。在`.slots(`后展开`@CurioSlots`并选中`crystal`，结果为`.slots("crystal")`，引号由片段提供。
+
+候选项按名称排列，包含导出时Curios已注册的所有槽位，包括未分配给玩家的槽位。没有已注册的槽位时，KubeJSCurios不会生成该片段。链式方法补全由类型声明提供。
 
 ## 诊断日志
 
@@ -14,8 +18,8 @@ ProbeJS `8.0.3`提供可选的`@CurioSlots`片段。VS Code在`.slots(`后展开
 
 ```js
 PlayerEvents.loggedIn(event => {
-  const a = event.player.curios()
-  const stack = Item.of('minecraft:amethyst_shard')
+  let a = event.player.curios()
+  let stack = Item.of('minecraft:amethyst_shard')
   console.info('槽位已注册：' + a.findRegisteredSlotType('crystal').isPresent())
   console.info('玩家已分配：' + a.getEntitySlotTypes().containsKey('crystal'))
   console.info('格数：' + a.getSlotCount('crystal'))

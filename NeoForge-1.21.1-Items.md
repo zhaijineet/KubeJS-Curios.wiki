@@ -16,13 +16,13 @@ StartupEvents.registry('item', event => {
       .canEquipFromUse(() => true)
       .canWalkOnPowderedSnow(() => true)
       .onEquip((ctx, before, now) => {
-        const wearer = ctx.entity()
+        let wearer = ctx.entity()
         if (wearer && !wearer.level.isClientSide()) {
           console.info('已佩戴：' + now.id + '，位置：' + ctx.identifier() + '/' + ctx.index())
         }
       })
       .onUnequip((ctx, old, replacement) => {
-        const wearer = ctx.entity()
+        let wearer = ctx.entity()
         if (wearer && !wearer.level.isClientSide()) console.info('已取下：' + old.id)
       })
     )
@@ -56,17 +56,17 @@ ItemEvents.modification(event => {
   event.modify('minecraft:clock', item => {
     item.wrapCurioCapability(CurioCapability.create()
       .afterEquip((ctx, before, now) => {
-        const wearer = ctx.entity()
+        let wearer = ctx.entity()
         if (wearer && !wearer.level.isClientSide()) console.info('时钟开始工作')
       })
       .afterTick((ctx, stack) => {
-        const wearer = ctx.entity()
+        let wearer = ctx.entity()
         if (!wearer || wearer.level.isClientSide()) return
         if (wearer.tickCount % 100 !== 0) return
         if (wearer.getHealth() < wearer.getMaxHealth()) wearer.heal(1)
       })
       .afterUnequip((ctx, old, next) => {
-        const wearer = ctx.entity()
+        let wearer = ctx.entity()
         if (wearer && !wearer.level.isClientSide()) console.info('时钟停止工作')
       }))
   })
@@ -94,7 +94,7 @@ ItemEvents.modification(event => {
       .canEquip((ctx, stack) => ctx.identifier() === 'pack_ring' &&
         ctx.index() === 0 && stack.getCount() === 1)
       .canUnequip((ctx, stack) => {
-        const wearer = ctx.entity()
+        let wearer = ctx.entity()
         return !wearer || wearer.isShiftKeyDown() || wearer.isCreative()
       })
       .canEquipFromUse(() => true))
@@ -111,14 +111,15 @@ ItemEvents.modification(event => {
 `kubejs/startup_scripts/gold.js`
 
 ```js
+let ArrayList = Java.loadClass('java.util.ArrayList')
+
 ItemEvents.modification(event => {
   event.modify('minecraft:gold_ingot', item => {
     item.wrapCurioCapability(CurioCapability.create()
       .makesPiglinsNeutral(() => true)
       .isEnderMask((ctx, enderman, stack) => ctx.identifier() === 'head')
       .modifySlotsTooltip((lines, tooltipContext, stack) => {
-        const List = Java.loadClass('java.util.ArrayList')
-        const result = new List(lines)
+        let result = new ArrayList(lines)
         result.add(Text.of('佩戴后可使猪灵保持中立'))
         return result
       }))

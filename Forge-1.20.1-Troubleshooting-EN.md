@@ -4,9 +4,22 @@
 
 ## Slot completion
 
-The optional `@CurioSlots` snippet is available with ProbeJS Legacy `6.3.0`. Expanding it in VS Code after `.slots(` opens a list of slot names. Selecting `crystal` produces `.slots("crystal")`, including the quotes.
+Both the original ProbeJS and ProbeJS Legacy export type declarations. On Forge 1.20.1, KubeJSCurios also provides the `@CurioSlots` snippet through Legacy.
 
-The sorted list reflects all slot types registered when ProbeJS exports its data, including types the player does not have. An empty registry produces no snippet. New slots become available after world load or `/reload`. A subsequent `/probejs dump` refreshes the workspace snippets. Method completion uses type declarations and works independently.
+| Installed mod | Manual export | Slot names |
+| --- | --- | --- |
+| Original ProbeJS `6.0.0` or `7.0.0` | Run `/probejs dump` in a world | Enter `.slots("crystal")` directly |
+| ProbeJS Legacy `6.3.0` | Run `/probejs` to open **ProbeJS Dump**, then click **Start Dump** | Enter the name directly or use `@CurioSlots` |
+
+When enabled, the original ProbeJS `7.0.0` automatically exports on joining a world if it detects registry changes. An existing export is sufficient while the declarations and slot list are up to date.
+
+### Slot completion with Legacy
+
+For example, after adding a `crystal` slot, `/reload` loads its definition into Curios. If `crystal` is still missing from VS Code suggestions, opening `/probejs` and clicking **Start Dump** refreshes the snippet.
+
+The VS Code workspace is the game instance folder containing `kubejs`. Expanding `@CurioSlots` after `.slots(` and selecting `crystal` produces `.slots("crystal")`, including the quotes.
+
+The list contains all slots registered with Curios at export time, sorted by name, including slots the player does not have. KubeJSCurios skips the snippet when the registry is empty. Method completion uses the type declarations independently.
 
 ## Diagnostic logs
 
@@ -14,8 +27,8 @@ The sorted list reflects all slot types registered when ProbeJS exports its data
 
 ```js
 PlayerEvents.loggedIn(event => {
-  const a = event.player.curios()
-  const stack = Item.of('minecraft:amethyst_shard')
+  let a = event.player.curios()
+  let stack = Item.of('minecraft:amethyst_shard')
   console.info('Slot registered = ' + a.findRegisteredSlotType('crystal').isPresent())
   console.info('Assigned to player = ' + a.getEntitySlotTypes().containsKey('crystal'))
   console.info('Slot count = ' + a.getSlotCount('crystal'))

@@ -27,29 +27,26 @@ The `brow` slot accepts an amethyst shard and `cape_pin` accepts a compass. Each
 `kubejs/client_scripts/display_items.js`
 
 ```js
-CuriosJSEvents.registerRenderer(event => {
-  const Humanoid = Java.loadClass('net.minecraft.client.model.HumanoidModel')
+let PinModel = Java.loadClass('net.minecraft.client.model.HumanoidModel')
 
+CuriosJSEvents.registerRenderer(event => {
   function renderPin(c, slot, onHead, x, y, z, size) {
-    const ctx = c.slotContext
+    let ctx = c.slotContext
     if (ctx.identifier() !== slot || !ctx.visible()) return
-    const entity = ctx.entity()
-    const model = c.renderLayerParent.getModel()
-    if (!entity || !(model instanceof Humanoid)) return
-    const pose = c.matrixStack
+    let entity = ctx.entity()
+    let model = c.renderLayerParent.getModel()
+    if (!entity || !(model instanceof PinModel)) return
+    let pose = c.matrixStack
     pose.pushPose()
-    try {
-      const part = onHead ? model.head : model.body
-      part.translateAndRotate(pose)
-      pose.translate(x, y, z)
-      pose.scale(-size, -size, size)
-      Client.getItemRenderer().renderStatic(
-        entity, c.stack, 'fixed', false, pose, c.renderTypeBuffer,
-        Client.level, c.light, OverlayTexture.NO_OVERLAY, entity.getId()
-      )
-    } finally {
-      pose.popPose()
-    }
+    let part = onHead ? model.head : model.body
+    part.translateAndRotate(pose)
+    pose.translate(x, y, z)
+    pose.scale(-size, -size, size)
+    Client.getItemRenderer().renderStatic(
+      entity, c.stack, 'fixed', false, pose, c.renderTypeBuffer,
+      Client.level, c.light, OverlayTexture.NO_OVERLAY, entity.getId()
+    )
+    pose.popPose()
   }
 
   event.register('minecraft:amethyst_shard', c => {
@@ -81,7 +78,7 @@ This registration replaces the amethyst entry in the same callback as `renderPin
 
 ```js
 event.register('minecraft:amethyst_shard', c => {
-  const bob = Math.sin(c.ageInTicks * 0.12) * 0.025
+  let bob = Math.sin(c.ageInTicks * 0.12) * 0.025
   renderPin(c, 'brow', true, 0, -0.60 + bob, -0.05, 0.30)
 })
 ```

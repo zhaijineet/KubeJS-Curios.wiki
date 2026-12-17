@@ -10,7 +10,7 @@
 
 ```js
 PlayerEvents.loggedIn(event => {
-  const gear = event.player.curios()
+  let gear = event.player.curios()
   if (!gear.hasInventory()) {
     console.info('此玩家没有Curios背包')
     return
@@ -20,7 +20,7 @@ PlayerEvents.loggedIn(event => {
   console.info('可见/总数：' + gear.getVisibleSlotCount() + '/' + gear.getTotalSlotCount())
   console.info('水晶格数：' + gear.getSlotCount('crystal'))
   if (gear.getSlotCount('crystal') > 0) {
-    const first = gear.getEquippedStack('crystal', 0)
+    let first = gear.getEquippedStack('crystal', 0)
     console.info(first.isEmpty() ? '第一格为空' : '第一格：' + first.id)
   }
 })
@@ -32,19 +32,19 @@ PlayerEvents.loggedIn(event => {
 
 ```js
 PlayerEvents.loggedIn(event => {
-  const gear = event.player.curios()
-  const id = 'minecraft:amethyst_shard'
-  const gem = s => s.id === id || s.id === 'minecraft:diamond'
+  let gear = event.player.curios()
+  let id = 'minecraft:amethyst_shard'
+  let gem = s => s.id === id || s.id === 'minecraft:diamond'
   if (gear.isEquippedItem(id)) console.info('已戴紫水晶')
   if (gear.isEquippedWhere(gem)) console.info('至少戴了一颗宝石')
   if (gear.isEquippedItem(id) && gear.isEquippedItem('minecraft:diamond')) {
     console.info('双色套装已集齐')
   }
   gear.findFirstByItem(id).ifPresent(hit => {
-    const pos = hit.slotContext()
+    let pos = hit.slotContext()
     console.info('首个紫水晶在' + pos.identifier() + '/' + pos.index())
   })
-  const hits = gear.findWhere(gem)
+  let hits = gear.findWhere(gem)
   for (let i = 0; i < hits.size(); i++) {
     console.info(hits.get(i).stack().id)
   }
@@ -69,13 +69,13 @@ PlayerEvents.loggedIn(event => {
 
 ```js
 function grantRing(player) {
-  const gear = player.curios()
+  let gear = player.curios()
   if (!gear.hasInventory() || !gear.findSlotHandler('pack_ring').isPresent()) return
   gear.addPermanentSlotModifier('pack_ring', 'kubejs:quest/first_ring', 1, 'add_value')
 }
 
 function revokeRing(player) {
-  const gear = player.curios()
+  let gear = player.curios()
   if (!gear.hasInventory()) return
   gear.removeSlotModifier('pack_ring', 'kubejs:quest/first_ring')
 }
@@ -91,7 +91,7 @@ function revokeRing(player) {
 
 ```js
 function placeTestCrystal(player) {
-  const gear = player.curios()
+  let gear = player.curios()
   if (!gear.hasInventory() || gear.getSlotCount('crystal') < 1) return false
   if (!gear.getEquippedStack('crystal', 0).isEmpty()) return false
   gear.setEquippedStack('crystal', 0, Item.of('minecraft:amethyst_shard'))

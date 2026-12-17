@@ -49,11 +49,12 @@ ItemEvents.modification(event => {
 `kubejs/startup_scripts/crystal_effect.js`
 
 ```js
+let Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
+
 ItemEvents.modification(event => {
-  const Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
   event.modify('minecraft:amethyst_shard', item => {
     item.wrapCurioCapability(CurioCapability.create().modifyAttribute(c => {
-      const slot = c.slotContext
+      let slot = c.slotContext
       if (slot.identifier() !== 'crystal' || slot.index() !== 0) return
       c.modifyForSlot(Attributes.ATTACK_SPEED, 'kubejs:first_crystal', 1, 'addition')
     }))
@@ -88,8 +89,9 @@ ServerEvents.tags('item', event => {
 `kubejs/startup_scripts/pouch.js`
 
 ```js
+let SlotAttribute = Java.loadClass('top.theillusivec4.curios.api.SlotAttribute')
+
 ItemEvents.modification(event => {
-  const SlotAttribute = Java.loadClass('top.theillusivec4.curios.api.SlotAttribute')
   event.modify('minecraft:leather', item => {
     item.wrapCurioCapability(CurioCapability.create().modifyAttribute(c => {
       if (c.slotContext.identifier() !== 'pouch') return

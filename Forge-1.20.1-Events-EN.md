@@ -8,7 +8,7 @@
 
 ```js
 CuriosJSEvents.equip(event => {
-  const pos = event.slotContext
+  let pos = event.slotContext
   if (pos.identifier() !== 'pack_ring' || pos.index() !== 1) return
   if (event.stack.id === 'minecraft:diamond') event.setResult('deny')
 })
@@ -29,8 +29,8 @@ Curios may check a single action several times. `change` reports actual changes 
 ```js
 CuriosJSEvents.change(event => {
   if (event.slotType !== 'pack_ring') return
-  const before = event.oldStack
-  const now = event.newStack
+  let before = event.oldStack
+  let now = event.newStack
   if (before.isEmpty() && !now.isEmpty()) {
     console.info('Equipped ' + now.id)
   } else if (!before.isEmpty() && now.isEmpty()) {
@@ -56,7 +56,7 @@ When a diamond enters an empty slot, `oldStack` is empty. When an emerald replac
 ```js
 CuriosJSEvents.attributeModifier(event => {
   if (event.stack.id !== 'minecraft:gold_ingot') return
-  const pos = event.slotContext
+  let pos = event.slotContext
   if (pos.identifier() === 'pack_ring' && pos.index() === 1) {
     event.clearModifiers()
   }
@@ -68,9 +68,10 @@ In the item tag event, `event.addCurioTag('pack_ring', 'minecraft:gold_ingot')` 
 The alternative below removes only attack speed from gold ingots in any position.
 
 ```js
+let Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
+
 CuriosJSEvents.attributeModifier(event => {
   if (event.stack.id !== 'minecraft:gold_ingot') return
-  const Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
   event.removeAttribute(Attributes.ATTACK_SPEED)
 })
 ```
