@@ -11,7 +11,7 @@
 ```js
 ItemEvents.modification(event => {
   event.modify('minecraft:diamond', item => {
-    item.wrapCurioCapability(CurioCapability.create()
+    item.setCurioCapability(CurioCapability.create()
       .addAttribute('minecraft:generic.max_health', 'kubejs:diamond_health', 4, 'addition')
       .addAttribute('minecraft:generic.attack_speed', 'kubejs:diamond_speed', 0.3, 'multiply_base'))
   })
@@ -35,7 +35,7 @@ ItemEvents.modification(event => {
 ```js
 ItemEvents.modification(event => {
   event.modify('minecraft:quartz', item => {
-    item.wrapCurioCapability(CurioCapability.create()
+    item.setCurioCapability(CurioCapability.create()
       .addAttributeWithUuid('minecraft:generic.attack_speed',
         'b56fe24f-b85a-48d5-8fa3-8308f9e5446c', 1, 'addition'))
   })
@@ -53,7 +53,7 @@ let $Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attri
 
 ItemEvents.modification(event => {
   event.modify('minecraft:amethyst_shard', item => {
-    item.wrapCurioCapability(CurioCapability.create().modifyAttribute(c => {
+    item.setCurioCapability(CurioCapability.create().modifyAttribute(c => {
       let slot = c.slotContext
       if (slot.identifier() !== 'crystal' || slot.index() !== 0) return
       c.modifyForSlot($Attributes.ATTACK_SPEED, 'kubejs:first_crystal', 1, 'addition')
@@ -93,7 +93,7 @@ let $SlotAttribute = Java.loadClass('top.theillusivec4.curios.api.SlotAttribute'
 
 ItemEvents.modification(event => {
   event.modify('minecraft:leather', item => {
-    item.wrapCurioCapability(CurioCapability.create().modifyAttribute(c => {
+    item.setCurioCapability(CurioCapability.create().modifyAttribute(c => {
       if (c.slotContext.identifier() !== 'pouch') return
       c.modifyForSlot($SlotAttribute.getOrCreate('pack_ring'), 'kubejs:pouch', 2, 'addition')
     }))

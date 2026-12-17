@@ -78,7 +78,7 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-The `keepsake` slot accepts a clock and keeps it on death by default. A cosmetic slot controls appearance. The functional slot supplies the clock's attributes.
+The `keepsake` slot accepts a clock and keeps it on death by default. The tag makes the clock wearable. The healing effect comes from the script in [Curio Capabilities](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-26.1.2-Items-EN) and only works in a functional slot.
 
 | Method | Effect |
 | --- | --- |

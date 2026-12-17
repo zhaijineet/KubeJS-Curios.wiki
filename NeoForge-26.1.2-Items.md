@@ -2,7 +2,14 @@
 
 # 饰品能力
 
-`CurioCapability.create()`定义物品在佩戴、取下和每个游戏刻的行为。`setCurioCapability`替换原有能力，`wrapCurioCapability`保留未覆盖的回调。
+`CurioCapability.create()`定义物品在佩戴、取下和每个游戏刻的行为。选择绑定方式的依据是物品有没有需要保留的Curios行为。
+
+| 用途 | 方法 | 未指定的回调 |
+| --- | --- | --- |
+| 首次定义饰品能力，或替换整套能力 | `setCurioCapability` | 使用Curios默认行为，不再调用原饰品的实现 |
+| 扩展已有饰品，或只替换部分行为 | `wrapCurioCapability` | 继续调用原饰品的实现 |
+
+槽位和标签决定物品能戴在哪里。能放进槽位的物品不一定有自定义的Curios回调。
 
 ## 雪地护符
 
@@ -47,6 +54,58 @@ ServerEvents.tags('item', event => {
 
 两个回调的参数顺序都是`(ctx, oldStack, newStack)`。`ctx.entity()`返回佩戴者，`ctx.identifier()`和`ctx.index()`分别返回槽名和从0开始的下标。`ctx.cosmetic()`表示外观格，`ctx.visible()`表示当前可见状态。
 
+## 扩展Baubley Heart Canisters的腰带
+
+Baubley Heart Canisters 1.7.3的Red Heartpulse Belt通过`onEquip`提高移速，取下时通过`onUnequip`移除加成。下面的脚本用`wrapCurioCapability`增加30%基础攻速，保留这两个回调。
+
+`kubejs/startup_scripts/heartpulse_belt.js`
+
+```js
+ItemEvents.modification(event => {
+  event.modify('bhc:red_heartpulse_belt', item => {
+    item.wrapCurioCapability(CurioCapability.create()
+      .addAttribute('minecraft:attack_speed', 'kubejs:heartpulse_belt_speed', 0.3, 'add_multiplied_base'))
+  })
+})
+```
+
+安装Baubley Heart Canisters后，将一条腰带放入`belt`功能格。空手且没有其他攻速加成时，`/attribute @s minecraft:attack_speed get`显示的攻速从4提高到5.2，腰带原有的移速加成也会生效。取下后，两项属性都恢复原值。
+
+只把脚本中的`wrapCurioCapability`改成`setCurioCapability`，攻速仍会提高到5.2，但腰带不再增加移速。保留包装时，用`afterEquip`记录佩戴日志会保留移速加成，用`onEquip`记录日志则会替换原佩戴回调。
+
+作为对照，Artifacts 15.1.3的烈火手套也能戴在`hands`槽，但未加脚本时`CuriosApi.getCurio(stack)`返回`Optional.empty()`。近战点燃由Artifacts自行处理，没有对应的Curios回调可供替换。
+
+| 回调 | 包装已有饰品时的行为 |
+| --- | --- |
+| `afterTick`、`afterEquip`、`afterUnequip` | 在对应动作之后追加逻辑 |
+| `curioTick`、`onEquip`、`onUnequip` | 替换对应动作 |
+| `clearCurioTick()`、`clearOnEquip()`、`clearOnUnequip()` | 将对应动作替换为空操作 |
+| `onStateChange((ctx, oldStack, newStack) => …)`、`clearOnStateChange()` | 同一物品的数量或组件变化时替换或清空状态回调 |
+
+同一构建器重复设置同一个回调时，最后一次生效。对同一物品再次调用`setCurioCapability`会清除先前的脚本能力和包装。
+
+## 时钟的周期回血效果
+
+[槽位与标签](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-26.1.2-Slots)中的`keepsake`槽允许佩戴时钟。原版时钟没有自定义的Curios行为，这里用`setCurioCapability`定义`curioTick`。
+
+`kubejs/startup_scripts/clock.js`
+
+```js
+ItemEvents.modification(event => {
+  event.modify('minecraft:clock', item => {
+    item.setCurioCapability(CurioCapability.create()
+      .curioTick((ctx, stack) => {
+        let wearer = ctx.entity()
+        if (!wearer || wearer.level.isClientSide()) return
+        if (wearer.tickCount % 100 !== 0) return
+        if (wearer.getHealth() < wearer.getMaxHealth()) wearer.heal(1)
+      }))
+  })
+})
+```
+
+每当`wearer.tickCount`是100的倍数，生命值未满的佩戴者回复1点生命，约每5秒半颗心。计时从实体生成时开始，因此第一次回复可能更早。多件时钟分别生效。
+
 ## 物品名称与提示的翻译
 
 `kubejs:snow_charm`的默认物品翻译键是`item.kubejs.snow_charm`。`curios.identifier.snow`控制空槽的名称。下文的金锭提示使用自定义键`tooltip.kubejs.gold_ingot.piglins`。这三个键和[槽位名称与图标](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-26.1.2-Resources)里的`curios.identifier.crystal`可以放在同一个JSON对象中。
@@ -72,43 +131,6 @@ ServerEvents.tags('item', event => {
 ```
 
 客户端按`F3 + T`重新加载语言文件。切换到美式英语后，护符名从“雪地护符”变为“Snow Charm”，空槽名从“雪地护符槽”变为“Snow Charm Slot”。物品ID和槽位ID保持不变。
-
-## 时钟的周期回血效果
-
-`kubejs/startup_scripts/clock.js`
-
-```js
-ItemEvents.modification(event => {
-  event.modify('minecraft:clock', item => {
-    item.wrapCurioCapability(CurioCapability.create()
-      .afterEquip((ctx, before, now) => {
-        let wearer = ctx.entity()
-        if (wearer && !wearer.level.isClientSide()) console.info('时钟开始工作')
-      })
-      .afterTick((ctx, stack) => {
-        let wearer = ctx.entity()
-        if (!wearer || wearer.level.isClientSide()) return
-        if (wearer.tickCount % 100 !== 0) return
-        if (wearer.getHealth() < wearer.getMaxHealth()) wearer.heal(1)
-      })
-      .afterUnequip((ctx, old, next) => {
-        let wearer = ctx.entity()
-        if (wearer && !wearer.level.isClientSide()) console.info('时钟停止工作')
-      }))
-  })
-})
-```
-
-时钟使用[槽位与标签](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-26.1.2-Slots)中的`keepsake`槽。`afterTick`在原有逻辑结束后运行。每当`wearer.tickCount`是100的倍数，生命值未满的佩戴者回复1点生命，约每5秒半颗心。计时从实体生成时开始，因此第一次回复可能更早。多件时钟分别生效。
-
-| 回调 | 包装已有饰品时的行为 |
-| --- | --- |
-| `afterTick`、`afterEquip`、`afterUnequip` | 在对应动作之后追加逻辑 |
-| `curioTick`、`onEquip`、`onUnequip` | 替换对应动作 |
-| `clearCurioTick()`、`clearOnEquip()`、`clearOnUnequip()` | 将对应动作替换为空操作 |
-| `onStateChange((ctx, oldStack, newStack) => …)`、`clearOnStateChange()` | 同一物品的数量或组件变化时替换或清空状态回调 |
-
-同一构建器里重复设置同一动作，最后一次生效。后续的`setCurioCapability`会清除之前的包装。
 
 ## 佩戴条件
 
@@ -142,7 +164,7 @@ let $ArrayList = Java.loadClass('java.util.ArrayList')
 
 ItemEvents.modification(event => {
   event.modify('minecraft:gold_ingot', item => {
-    item.wrapCurioCapability(CurioCapability.create()
+    item.setCurioCapability(CurioCapability.create()
       .makesPiglinsNeutral(() => true)
       .isEnderMask((ctx, enderman, stack) => ctx.identifier() === 'head')
       .modifySlotsTooltip((lines, tooltipContext, stack) => {

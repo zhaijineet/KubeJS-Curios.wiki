@@ -30,7 +30,7 @@ ServerEvents.tags('item', event => {
 ```js
 ItemEvents.modification(event => {
   event.modify('minecraft:amethyst_shard', item => {
-    item.wrapCurioCapability(
+    item.setCurioCapability(
       CurioCapability.create()
         .canEquipFromUse(() => true)
         .addAttribute('minecraft:generic.attack_speed', 'kubejs:crystal_speed', 1, 'addition')
@@ -39,7 +39,7 @@ ItemEvents.modification(event => {
 })
 ```
 
-`wrapCurioCapability`保留物品原有的其他回调。`canEquipFromUse`允许右键佩戴，`addAttribute`为每个佩戴位置添加独立的攻速加成。
+`setCurioCapability`给原版紫水晶碎片定义饰品能力。`canEquipFromUse`允许右键佩戴，`addAttribute`为每个佩戴位置添加独立的攻速加成。扩展其他模组已有能力的例子见[饰品能力](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Items)。
 
 基础攻速为4且没有其他修饰符时，两格各放一个，攻速为6。取下一个后为5，全部取下后恢复为4。`/attribute @s minecraft:generic.attack_speed get`显示当前值。
 

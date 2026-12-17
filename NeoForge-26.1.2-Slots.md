@@ -78,7 +78,7 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-`keepsake`接纳时钟，默认在死亡后保留。外观格只改变显示，时钟的属性仍由功能格提供。
+`keepsake`接纳时钟，默认在死亡后保留。物品标签只决定时钟能否放入槽位。[饰品能力](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-26.1.2-Items)中的脚本为时钟添加回血效果，只有放在功能格中才会生效。
 
 | 方法 | 作用 |
 | --- | --- |

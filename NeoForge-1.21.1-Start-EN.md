@@ -30,7 +30,7 @@ ServerEvents.tags('item', event => {
 ```js
 ItemEvents.modification(event => {
   event.modify('minecraft:amethyst_shard', item => {
-    item.wrapCurioCapability(
+    item.setCurioCapability(
       CurioCapability.create()
         .canEquipFromUse(() => true)
         .addAttribute('minecraft:generic.attack_speed', 'kubejs:crystal_speed', 1, 'add_value')
@@ -39,7 +39,7 @@ ItemEvents.modification(event => {
 })
 ```
 
-`wrapCurioCapability` preserves the item's other callbacks. `canEquipFromUse` allows right-click equipping. `addAttribute` gives each equipped position its own attack speed modifier.
+`setCurioCapability` gives the vanilla amethyst shard its curio behavior. `canEquipFromUse` allows right-click equipping. `addAttribute` gives each equipped position its own attack speed modifier. [Curio Capabilities](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Items-EN) shows how to extend a curio from another mod.
 
 With a base attack speed of 4 and no other modifiers, a shard in each slot raises the value to 6. Removing one shard brings it down to 5. Removing both restores 4. The command `/attribute @s minecraft:generic.attack_speed get` reports the current value.
 

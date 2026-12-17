@@ -2,7 +2,14 @@
 
 # Curio Capabilities
 
-`CurioCapability.create()` defines how an item behaves when equipped, removed or ticked. `setCurioCapability` replaces the existing capability. `wrapCurioCapability` preserves callbacks the script leaves unchanged.
+`CurioCapability.create()` defines how an item behaves when equipped, removed or ticked. The choice between the two methods depends on which existing Curios behaviors the item should keep.
+
+| Goal | Method | Callbacks left unspecified |
+| --- | --- | --- |
+| Define the first capability or replace it entirely | `setCurioCapability` | Use Curios defaults instead of the original implementation |
+| Extend an existing curio or replace selected behaviors | `wrapCurioCapability` | Call the original implementation |
+
+Slots and tags determine where an item fits. An item can be wearable without implementing any custom Curios callbacks.
 
 ## Snow charm
 
@@ -47,6 +54,57 @@ The `curios:snow` tag assigns the charm to the `snow` slot. After a restart, `/g
 
 Both callbacks receive `(ctx, oldStack, newStack)`. `ctx.entity()` returns the wearer. `ctx.identifier()` and `ctx.index()` give the slot name and zero-based index. `ctx.cosmetic()` identifies a cosmetic slot and `ctx.visible()` reports visibility.
 
+## Extending the Fire Gauntlet from Artifacts
+
+Artifacts 13.2.5 supplies the Fire Gauntlet's right-click equip check. This script uses `wrapCurioCapability` to add 30% of base attack speed while keeping the original `canEquipFromUse` callback.
+
+`kubejs/startup_scripts/fire_gauntlet.js`
+
+```js
+ItemEvents.modification(event => {
+  event.modify('artifacts:fire_gauntlet', item => {
+    item.wrapCurioCapability(CurioCapability.create()
+      .addAttribute('minecraft:generic.attack_speed', 'kubejs:fire_gauntlet_speed', 0.3, 'add_multiplied_base'))
+  })
+})
+```
+
+With Artifacts installed and its Curios integration enabled, the gauntlet still equips on right-click or by hand in a functional `hands` slot. With empty hands and no other attack speed modifiers, `/attribute @s minecraft:generic.attack_speed get` shows 4 before equipping one gauntlet, 5.2 while wearing it and 4 after removal.
+
+Changing only `wrapCurioCapability` to `setCurioCapability` still raises attack speed to 5.2, but `canEquipFromUse` changes from `true` to `false`. Melee hits still ignite targets in both cases because Artifacts handles ignition in its own attack event.
+
+To disable only right-click equipping, the same wrapper can include `.canEquipFromUse(() => false)` before `addAttribute`. Artifacts still handles the other Curios callbacks.
+
+| Callback | Effect on a wrapped curio |
+| --- | --- |
+| `afterTick`, `afterEquip`, `afterUnequip` | Run additional logic after the corresponding action |
+| `curioTick`, `onEquip`, `onUnequip` | Replace the corresponding action |
+| `clearCurioTick()`, `clearOnEquip()`, `clearOnUnequip()` | Replace the corresponding action with an empty callback |
+
+Setting the same callback twice on one builder keeps the last definition. A later `setCurioCapability` discards previous script definitions and wrappers for that item.
+
+## Periodic healing with a clock
+
+The `keepsake` slot in [Slots and Tags](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Slots-EN) accepts a clock. A vanilla clock has no custom Curios behavior, so this script uses `setCurioCapability` to define `curioTick`.
+
+`kubejs/startup_scripts/clock.js`
+
+```js
+ItemEvents.modification(event => {
+  event.modify('minecraft:clock', item => {
+    item.setCurioCapability(CurioCapability.create()
+      .curioTick((ctx, stack) => {
+        let wearer = ctx.entity()
+        if (!wearer || wearer.level.isClientSide()) return
+        if (wearer.tickCount % 100 !== 0) return
+        if (wearer.getHealth() < wearer.getMaxHealth()) wearer.heal(1)
+      }))
+  })
+})
+```
+
+Whenever `wearer.tickCount` is a multiple of 100, a wearer below maximum health recovers one health point, or half a heart. This happens about every five seconds. The counter starts when the entity spawns, so the first heal can occur sooner. Each equipped clock runs independently.
+
 ## Translating item names and tooltips
 
 The default translation key for `kubejs:snow_charm` is `item.kubejs.snow_charm`. The empty slot uses `curios.identifier.snow`. The gold ingot example below uses a custom key, `tooltip.kubejs.gold_ingot.piglins`. These entries belong in the same JSON object as `curios.identifier.crystal` from [Slot Names and Icons](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Resources-EN).
@@ -72,42 +130,6 @@ The default translation key for `kubejs:snow_charm` is `item.kubejs.snow_charm`.
 ```
 
 `F3 + T` reloads the language files on the client. In US English the item reads “Snow Charm” and the empty slot reads “Snow Charm Slot”. Switching languages changes both labels while the item and slot IDs stay the same.
-
-## Periodic healing
-
-`kubejs/startup_scripts/clock.js`
-
-```js
-ItemEvents.modification(event => {
-  event.modify('minecraft:clock', item => {
-    item.wrapCurioCapability(CurioCapability.create()
-      .afterEquip((ctx, before, now) => {
-        let wearer = ctx.entity()
-        if (wearer && !wearer.level.isClientSide()) console.info('Clock started')
-      })
-      .afterTick((ctx, stack) => {
-        let wearer = ctx.entity()
-        if (!wearer || wearer.level.isClientSide()) return
-        if (wearer.tickCount % 100 !== 0) return
-        if (wearer.getHealth() < wearer.getMaxHealth()) wearer.heal(1)
-      })
-      .afterUnequip((ctx, old, next) => {
-        let wearer = ctx.entity()
-        if (wearer && !wearer.level.isClientSide()) console.info('Clock stopped')
-      }))
-  })
-})
-```
-
-The clock fits the `keepsake` slot in [Slots and Tags](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Slots-EN). `afterTick` runs after the original tick logic. Whenever `wearer.tickCount` is a multiple of 100, a wearer below maximum health recovers one health point, or half a heart. This happens about every five seconds. The counter starts when the entity spawns, so the first heal can occur sooner. Each equipped clock runs independently.
-
-| Callback | Effect on a wrapped curio |
-| --- | --- |
-| `afterTick`, `afterEquip`, `afterUnequip` | Run additional logic after the corresponding action |
-| `curioTick`, `onEquip`, `onUnequip` | Replace the corresponding action |
-| `clearCurioTick()`, `clearOnEquip()`, `clearOnUnequip()` | Replace the corresponding action with an empty callback |
-
-Setting the same action twice on a builder keeps the last callback. A later `setCurioCapability` clears earlier wrappers.
 
 ## Equipment restrictions
 
@@ -141,7 +163,7 @@ let $ArrayList = Java.loadClass('java.util.ArrayList')
 
 ItemEvents.modification(event => {
   event.modify('minecraft:gold_ingot', item => {
-    item.wrapCurioCapability(CurioCapability.create()
+    item.setCurioCapability(CurioCapability.create()
       .makesPiglinsNeutral(() => true)
       .isEnderMask((ctx, enderman, stack) => ctx.identifier() === 'head')
       .modifySlotsTooltip((lines, tooltipContext, stack) => {

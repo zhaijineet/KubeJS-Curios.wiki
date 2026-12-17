@@ -102,7 +102,7 @@ The heart of the sea stays with its wearer on death. Flint always drops. The `dr
 ```js
 ItemEvents.modification(event => {
   event.modify('minecraft:heart_of_the_sea', item => {
-    item.wrapCurioCapability(CurioCapability.create()
+    item.setCurioCapability(CurioCapability.create()
       .dropRule((ctx, source, recentlyHit, stack) => {
         return ctx.identifier() === 'relic' ? 'always_keep' : 'default'
       }))

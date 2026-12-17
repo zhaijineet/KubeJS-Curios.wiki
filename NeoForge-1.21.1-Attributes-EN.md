@@ -11,7 +11,7 @@ An equipped diamond adds 4 maximum health and 30% of base attack speed. The diam
 ```js
 ItemEvents.modification(event => {
   event.modify('minecraft:diamond', item => {
-    item.wrapCurioCapability(CurioCapability.create()
+    item.setCurioCapability(CurioCapability.create()
       .addAttribute('minecraft:generic.max_health', 'kubejs:diamond_health', 4, 'add_value')
       .addAttribute('minecraft:generic.attack_speed', 'kubejs:diamond_speed', 0.3, 'add_multiplied_base'))
   })
@@ -41,7 +41,7 @@ let $Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attri
 
 ItemEvents.modification(event => {
   event.modify('minecraft:amethyst_shard', item => {
-    item.wrapCurioCapability(CurioCapability.create().modifyAttribute(c => {
+    item.setCurioCapability(CurioCapability.create().modifyAttribute(c => {
       let slot = c.getSlotContext()
       if (slot.identifier() !== 'crystal' || slot.index() !== 0) return
       c.modify($Attributes.ATTACK_SPEED, 'kubejs:first_crystal', 1, 'add_value')
@@ -81,7 +81,7 @@ let $SlotAttribute = Java.loadClass('top.theillusivec4.curios.api.SlotAttribute'
 
 ItemEvents.modification(event => {
   event.modify('minecraft:leather', item => {
-    item.wrapCurioCapability(CurioCapability.create().modifyAttribute(c => {
+    item.setCurioCapability(CurioCapability.create().modifyAttribute(c => {
       if (c.getSlotContext().identifier() !== 'pouch') return
       c.modify($SlotAttribute.getOrCreate('pack_ring'), c.getIdentifier(), 2, 'add_value')
     }))

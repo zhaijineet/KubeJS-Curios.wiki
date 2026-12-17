@@ -2,7 +2,14 @@
 
 # Curio Capabilities
 
-`CurioCapability.create()` defines how an item behaves when equipped, removed or ticked. `setCurioCapability` replaces the existing capability. `wrapCurioCapability` preserves callbacks the script leaves unchanged.
+`CurioCapability.create()` defines how an item behaves when equipped, removed or ticked. The choice between the two methods depends on which existing Curios behaviors the item should keep.
+
+| Goal | Method | Callbacks left unspecified |
+| --- | --- | --- |
+| Define the first capability or replace it entirely | `setCurioCapability` | Use Curios defaults instead of the original implementation |
+| Extend an existing curio or replace selected behaviors | `wrapCurioCapability` | Call the original implementation |
+
+Slots and tags determine where an item fits. An item can be wearable without implementing any custom Curios callbacks.
 
 ## Snow charm
 
@@ -47,6 +54,58 @@ The `curios:snow` tag assigns the charm to the `snow` slot. After a restart, `/g
 
 Both callbacks receive `(ctx, oldStack, newStack)`. `ctx.entity()` returns the wearer. `ctx.identifier()` and `ctx.index()` give the slot name and zero-based index. `ctx.cosmetic()` identifies a cosmetic slot and `ctx.visible()` reports visibility.
 
+## Extending the Red Heartpulse Belt from Baubley Heart Canisters
+
+In Baubley Heart Canisters 1.7.3, the Red Heartpulse Belt grants movement speed in `onEquip` and removes it in `onUnequip`. This script uses `wrapCurioCapability` to add 30% of base attack speed while keeping both callbacks.
+
+`kubejs/startup_scripts/heartpulse_belt.js`
+
+```js
+ItemEvents.modification(event => {
+  event.modify('bhc:red_heartpulse_belt', item => {
+    item.wrapCurioCapability(CurioCapability.create()
+      .addAttribute('minecraft:attack_speed', 'kubejs:heartpulse_belt_speed', 0.3, 'add_multiplied_base'))
+  })
+})
+```
+
+With Baubley Heart Canisters installed, equipping one belt in a functional `belt` slot still increases movement speed. With empty hands and no other attack speed modifiers, `/attribute @s minecraft:attack_speed get` shows an increase from 4 to 5.2. Removing the belt restores both values.
+
+Changing only `wrapCurioCapability` to `setCurioCapability` still raises attack speed to 5.2, but the belt no longer increases movement speed. With the wrapper, logging a message in `afterEquip` keeps the movement speed bonus. Logging it in `onEquip` instead replaces the belt's equip callback.
+
+For comparison, the Fire Gauntlet in Artifacts 15.1.3 fits a `hands` slot, but `CuriosApi.getCurio(stack)` returns `Optional.empty()` for the unmodified gauntlet. Artifacts handles melee ignition separately, so there is no Curios callback to replace for that effect.
+
+| Callback | Effect on a wrapped curio |
+| --- | --- |
+| `afterTick`, `afterEquip`, `afterUnequip` | Run additional logic after the corresponding action |
+| `curioTick`, `onEquip`, `onUnequip` | Replace the corresponding action |
+| `clearCurioTick()`, `clearOnEquip()`, `clearOnUnequip()` | Replace the corresponding action with an empty callback |
+| `onStateChange((ctx, oldStack, newStack) => …)`, `clearOnStateChange()` | Replace or clear the state callback when the same item's count or components change |
+
+Setting the same callback twice on one builder keeps the last definition. A later `setCurioCapability` discards previous script definitions and wrappers for that item.
+
+## Periodic healing with a clock
+
+The `keepsake` slot in [Slots and Tags](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-26.1.2-Slots-EN) accepts a clock. A vanilla clock has no custom Curios behavior, so this script uses `setCurioCapability` to define `curioTick`.
+
+`kubejs/startup_scripts/clock.js`
+
+```js
+ItemEvents.modification(event => {
+  event.modify('minecraft:clock', item => {
+    item.setCurioCapability(CurioCapability.create()
+      .curioTick((ctx, stack) => {
+        let wearer = ctx.entity()
+        if (!wearer || wearer.level.isClientSide()) return
+        if (wearer.tickCount % 100 !== 0) return
+        if (wearer.getHealth() < wearer.getMaxHealth()) wearer.heal(1)
+      }))
+  })
+})
+```
+
+Whenever `wearer.tickCount` is a multiple of 100, a wearer below maximum health recovers one health point, or half a heart. This happens about every five seconds. The counter starts when the entity spawns, so the first heal can occur sooner. Each equipped clock runs independently.
+
 ## Translating item names and tooltips
 
 The default translation key for `kubejs:snow_charm` is `item.kubejs.snow_charm`. The empty slot uses `curios.identifier.snow`. The gold ingot example below uses a custom key, `tooltip.kubejs.gold_ingot.piglins`. These entries belong in the same JSON object as `curios.identifier.crystal` from [Slot Names and Icons](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-26.1.2-Resources-EN).
@@ -72,43 +131,6 @@ The default translation key for `kubejs:snow_charm` is `item.kubejs.snow_charm`.
 ```
 
 `F3 + T` reloads the language files on the client. In US English the item reads “Snow Charm” and the empty slot reads “Snow Charm Slot”. Switching languages changes both labels while the item and slot IDs stay the same.
-
-## Periodic healing
-
-`kubejs/startup_scripts/clock.js`
-
-```js
-ItemEvents.modification(event => {
-  event.modify('minecraft:clock', item => {
-    item.wrapCurioCapability(CurioCapability.create()
-      .afterEquip((ctx, before, now) => {
-        let wearer = ctx.entity()
-        if (wearer && !wearer.level.isClientSide()) console.info('Clock started')
-      })
-      .afterTick((ctx, stack) => {
-        let wearer = ctx.entity()
-        if (!wearer || wearer.level.isClientSide()) return
-        if (wearer.tickCount % 100 !== 0) return
-        if (wearer.getHealth() < wearer.getMaxHealth()) wearer.heal(1)
-      })
-      .afterUnequip((ctx, old, next) => {
-        let wearer = ctx.entity()
-        if (wearer && !wearer.level.isClientSide()) console.info('Clock stopped')
-      }))
-  })
-})
-```
-
-The clock fits the `keepsake` slot in [Slots and Tags](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-26.1.2-Slots-EN). `afterTick` runs after the original tick logic. Whenever `wearer.tickCount` is a multiple of 100, a wearer below maximum health recovers one health point, or half a heart. This happens about every five seconds. The counter starts when the entity spawns, so the first heal can occur sooner. Each equipped clock runs independently.
-
-| Callback | Effect on a wrapped curio |
-| --- | --- |
-| `afterTick`, `afterEquip`, `afterUnequip` | Run additional logic after the corresponding action |
-| `curioTick`, `onEquip`, `onUnequip` | Replace the corresponding action |
-| `clearCurioTick()`, `clearOnEquip()`, `clearOnUnequip()` | Replace the corresponding action with an empty callback |
-| `onStateChange((ctx, oldStack, newStack) => …)`, `clearOnStateChange()` | Replace or clear the state callback when the same item's count or components change |
-
-Setting the same action twice on a builder keeps the last callback. A later `setCurioCapability` clears earlier wrappers.
 
 ## Equipment restrictions
 
@@ -142,7 +164,7 @@ let $ArrayList = Java.loadClass('java.util.ArrayList')
 
 ItemEvents.modification(event => {
   event.modify('minecraft:gold_ingot', item => {
-    item.wrapCurioCapability(CurioCapability.create()
+    item.setCurioCapability(CurioCapability.create()
       .makesPiglinsNeutral(() => true)
       .isEnderMask((ctx, enderman, stack) => ctx.identifier() === 'head')
       .modifySlotsTooltip((lines, tooltipContext, stack) => {
