@@ -74,7 +74,7 @@ The `keepsake` slot accepts a clock and keeps it on death by default. A cosmetic
 | Method | Effect |
 | --- | --- |
 | `order(15)` | Lower values appear earlier in the Curios inventory |
-| `icon('kubejs:slot/keepsake')` | References a slot icon supplied by a resource pack |
+| `icon('kubejs:slot/keepsake')` | Sets the empty slot icon. [Slot Names and Icons](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Resources-EN) covers the texture path |
 | `validators('curios:tag')` | Selects the registered item tag validator |
 | `renderToggle(true)` | Shows a visibility toggle. The item renderer draws the model |
 | `addCosmetic(true)` | Adds a cosmetic slot |
@@ -116,4 +116,4 @@ The two-argument forms write Curios fields directly and return no builder. Forge
 
 ---
 
-← [An Amethyst Curio](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Start-EN) · [Contents](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index-EN) · [Curio Capabilities](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Items-EN) →
+← [An Amethyst Curio](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Start-EN) · [Contents](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index-EN) · [Slot Names and Icons](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Resources-EN) →

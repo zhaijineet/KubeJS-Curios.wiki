@@ -141,4 +141,4 @@ ItemEvents.modification(event => {
 
 ---
 
-← [槽位与标签](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Slots) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index) · [属性与槽位修饰符](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes) →
+← [槽位名称与图标](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Resources) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index) · [属性与槽位修饰符](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes) →

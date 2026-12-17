@@ -19,7 +19,9 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-`.size(2)` sets the number of slots. `crystal_players` names the assignment file, and `.player()` selects the entity type. `addCurioTag` adds the shard to the `curios:crystal` item tag, so players can drag a shard into either slot.
+`.size(2)` sets the number of slots. `crystal_players` names the assignment file, and `.player()` selects the entity type. `addCurioTag` adds the shard to the `curios:crystal` item tag, so players can place a shard in either slot.
+
+[Slot Names and Icons](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Resources-EN) adds localized names and an empty slot icon to these two positions.
 
 ## Attack speed
 

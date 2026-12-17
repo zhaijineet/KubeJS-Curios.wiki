@@ -52,7 +52,7 @@ PlayerEvents.loggedIn(event => {
 })
 ```
 
-`gem`匹配紫水晶碎片或钻石。玩家佩戴两颗紫水晶时，`findWhere(gem)`返回两个结果。只有两种物品各佩戴至少一件，才会记录套装已集齐。
+`gem`匹配紫水晶碎片或钻石。玩家佩戴两个紫水晶碎片时，`findWhere(gem)`返回两个结果。只有两种物品各佩戴至少一件，才会记录套装已集齐。
 
 | 查询 | 返回值 |
 | --- | --- |
@@ -99,7 +99,7 @@ function placeTestCrystal(player) {
 }
 ```
 
-调试命令调用`placeTestCrystal(player)`时，函数仅在第一格存在且为空时创建一颗紫水晶碎片。它读取写入结果，成功时返回`true`。
+调试命令调用`placeTestCrystal(player)`时，函数仅在第一格存在且为空时创建一个紫水晶碎片。它读取写入结果，成功时返回`true`。
 
 `setEquippedStack`直接设置目标格。它不会扣除玩家手里的物品，也不会自动返还被覆盖的物品。示例中的空格检查保留了已有装备。
 

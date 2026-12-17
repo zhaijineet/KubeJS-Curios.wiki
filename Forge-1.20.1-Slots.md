@@ -74,7 +74,7 @@ ServerEvents.tags('item', event => {
 | 方法 | 作用 |
 | --- | --- |
 | `order(15)` | 数值越小，在Curios界面中越靠前 |
-| `icon('kubejs:slot/keepsake')` | 引用资源包中的槽位图标 |
+| `icon('kubejs:slot/keepsake')` | 指定空槽图标，资源路径见[槽位名称与图标](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Resources) |
 | `validators('curios:tag')` | 通过已注册的校验器检查物品标签 |
 | `renderToggle(true)` | 显示渲染开关，物品外观由渲染器绘制 |
 | `addCosmetic(true)` | 添加外观格 |
@@ -116,4 +116,4 @@ ServerEvents.tags('item', event => {
 
 ---
 
-← [紫水晶饰品](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Start) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index) · [饰品能力](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Items) →
+← [紫水晶饰品](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Start) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index) · [槽位名称与图标](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Resources) →

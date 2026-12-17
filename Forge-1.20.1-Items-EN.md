@@ -141,4 +141,4 @@ For players with a `head` slot, `event.addCurioTag('head', 'minecraft:gold_ingot
 
 ---
 
-← [Slots and Tags](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Slots-EN) · [Contents](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index-EN) · [Attribute and Slot Modifiers](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes-EN) →
+← [Slot Names and Icons](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Resources-EN) · [Contents](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index-EN) · [Attribute and Slot Modifiers](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes-EN) →

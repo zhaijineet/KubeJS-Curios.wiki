@@ -2,7 +2,7 @@
 
 # 紫水晶饰品
 
-玩家有两个`crystal`槽位。每格佩戴一颗紫水晶碎片，攻击速度就增加1。
+玩家有两个`crystal`槽位。每格放入一个紫水晶碎片，攻击速度增加1。
 
 ## 槽位与物品标签
 
@@ -19,7 +19,9 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-`.size(2)`决定格数。`crystal_players`是分配文件名，`.player()`指定玩家。`addCurioTag`把紫水晶碎片加入`curios:crystal`物品标签，玩家可以将碎片拖入任一格。
+`.size(2)`决定格数。`crystal_players`是分配文件名，`.player()`指定玩家。`addCurioTag`把紫水晶碎片加入`curios:crystal`物品标签，玩家可以将碎片放入任一格。
+
+[槽位名称与图标](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Resources)沿用这两个槽位，为它们添加中文名称和空槽图标。
 
 ## 攻击速度
 
@@ -39,7 +41,7 @@ ItemEvents.modification(event => {
 
 `wrapCurioCapability`保留物品原有的其他回调。`canEquipFromUse`允许右键佩戴，`addAttribute`为每个佩戴位置添加独立的攻速加成。
 
-基础攻速为4且没有其他修饰符时，两格各放一颗，攻速为6。取下一颗后为5，全部取下后恢复为4。`/attribute @s minecraft:generic.attack_speed get`显示当前值。
+基础攻速为4且没有其他修饰符时，两格各放一个，攻速为6。取下一个后为5，全部取下后恢复为4。`/attribute @s minecraft:generic.attack_speed get`显示当前值。
 
 这项加成随物品生效。[属性与槽位修饰符](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Attributes)中的紫水晶示例将加成限定在`crystal`第一格。
 
