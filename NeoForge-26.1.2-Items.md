@@ -54,26 +54,32 @@ ServerEvents.tags('item', event => {
 
 两个回调的参数顺序都是`(ctx, oldStack, newStack)`。`ctx.entity()`返回佩戴者，`ctx.identifier()`和`ctx.index()`分别返回槽名和从0开始的下标。`ctx.cosmetic()`表示外观格，`ctx.visible()`表示当前可见状态。
 
-## 扩展Baubley Heart Canisters的腰带
+## 给泰拉饰品的烈火手套增加两颗心
 
-Baubley Heart Canisters 1.7.3的Red Heartpulse Belt通过`onEquip`提高移速，取下时通过`onUnequip`移除加成。下面的脚本用`wrapCurioCapability`增加30%基础攻速，保留这两个回调。
+泰拉饰品（Terra Curio 1.3.1）的烈火手套通过Curios的`getAttributeModifiers`增加攻击伤害、攻击速度、攻击击退和实体交互距离。近战点燃目标的效果则由泰拉饰品自己的事件监听器处理。
 
-`kubejs/startup_scripts/heartpulse_belt.js`
+下面用`wrapCurioCapability`保留原有属性，再增加4点最大生命值（两颗心）。
+
+`kubejs/startup_scripts/fire_gauntlet.js`
 
 ```js
 ItemEvents.modification(event => {
-  event.modify('bhc:red_heartpulse_belt', item => {
+  event.modify('terra_curio:fire_gauntlet', item => {
     item.wrapCurioCapability(CurioCapability.create()
-      .addAttribute('minecraft:attack_speed', 'kubejs:heartpulse_belt_speed', 0.3, 'add_multiplied_base'))
+      .addAttribute('minecraft:max_health', 'kubejs:fire_gauntlet_health', 4, 'add_value'))
   })
 })
 ```
 
-安装Baubley Heart Canisters后，将一条腰带放入`belt`功能格。空手且没有其他攻速加成时，`/attribute @s minecraft:attack_speed get`显示的攻速从4提高到5.2，腰带原有的移速加成也会生效。取下后，两项属性都恢复原值。
+重启游戏后，手套的物品提示会在“佩戴配饰时”下列出原有属性和新增的最大生命值。将手套放进`accessory`功能格，空手攻击一只牛就能看到点燃效果。只把`wrapCurioCapability`换成`setCurioCapability`并重启游戏，区别如下：
 
-只把脚本中的`wrapCurioCapability`改成`setCurioCapability`，攻速仍会提高到5.2，但腰带不再增加移速。保留包装时，用`afterEquip`记录佩戴日志会保留移速加成，用`onEquip`记录日志则会替换原佩戴回调。
+| 观察项 | 原始手套 | `wrapCurioCapability` | `setCurioCapability` |
+| --- | --- | --- | --- |
+| 原有攻击伤害和攻击速度加成 | 各+12% | 各+12% | 无 |
+| 额外最大生命值 | 无 | +4 | +4 |
+| 近战点燃目标 | 生效 | 生效 | 生效 |
 
-作为对照，Artifacts 15.1.3的烈火手套也能戴在`hands`槽，但未加脚本时`CuriosApi.getCurio(stack)`返回`Optional.empty()`。近战点燃由Artifacts自行处理，没有对应的Curios回调可供替换。
+`setCurioCapability`替换整套Curios能力，手套原有的四项属性都会消失。点燃说明和实际点燃效果都由泰拉饰品单独处理，因此两者都会保留。
 
 | 回调 | 包装已有饰品时的行为 |
 | --- | --- |

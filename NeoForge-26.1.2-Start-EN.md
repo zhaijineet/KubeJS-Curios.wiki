@@ -4,6 +4,8 @@
 
 Players have two `crystal` slots. Each slot holding an amethyst shard adds 1 to attack speed.
 
+> **Use `let` instead of `const` in KubeJS scripts.** In the Rhino engine used by KubeJS, a variable declared with `const` inside a loop can keep its value from the first iteration.
+
 ## Slots and item tags
 
 `kubejs/server_scripts/crystal_slots.js`

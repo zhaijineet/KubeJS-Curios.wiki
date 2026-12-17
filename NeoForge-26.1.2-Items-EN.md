@@ -54,26 +54,32 @@ The `curios:snow` tag assigns the charm to the `snow` slot. After a restart, `/g
 
 Both callbacks receive `(ctx, oldStack, newStack)`. `ctx.entity()` returns the wearer. `ctx.identifier()` and `ctx.index()` give the slot name and zero-based index. `ctx.cosmetic()` identifies a cosmetic slot and `ctx.visible()` reports visibility.
 
-## Extending the Red Heartpulse Belt from Baubley Heart Canisters
+## Adding two hearts to the Fire Gauntlet from Terra Curio
 
-In Baubley Heart Canisters 1.7.3, the Red Heartpulse Belt grants movement speed in `onEquip` and removes it in `onUnequip`. This script uses `wrapCurioCapability` to add 30% of base attack speed while keeping both callbacks.
+The Fire Gauntlet in Terra Curio 1.3.1 uses the Curios `getAttributeModifiers` callback to increase attack damage, attack speed, attack knockback and entity interaction range. Terra Curio uses a separate event listener to ignite melee targets.
 
-`kubejs/startup_scripts/heartpulse_belt.js`
+This script uses `wrapCurioCapability` to keep the original bonuses and add 4 max health (two hearts).
+
+`kubejs/startup_scripts/fire_gauntlet.js`
 
 ```js
 ItemEvents.modification(event => {
-  event.modify('bhc:red_heartpulse_belt', item => {
+  event.modify('terra_curio:fire_gauntlet', item => {
     item.wrapCurioCapability(CurioCapability.create()
-      .addAttribute('minecraft:attack_speed', 'kubejs:heartpulse_belt_speed', 0.3, 'add_multiplied_base'))
+      .addAttribute('minecraft:max_health', 'kubejs:fire_gauntlet_health', 4, 'add_value'))
   })
 })
 ```
 
-With Baubley Heart Canisters installed, equipping one belt in a functional `belt` slot still increases movement speed. With empty hands and no other attack speed modifiers, `/attribute @s minecraft:attack_speed get` shows an increase from 4 to 5.2. Removing the belt restores both values.
+After a restart, the gauntlet's tooltip shows the new max health bonus alongside the original attributes. With the gauntlet in a functional `accessory` slot, hitting a cow with an empty hand sets it on fire. Changing only `wrapCurioCapability` to `setCurioCapability` and restarting the game gives the following comparison:
 
-Changing only `wrapCurioCapability` to `setCurioCapability` still raises attack speed to 5.2, but the belt no longer increases movement speed. With the wrapper, logging a message in `afterEquip` keeps the movement speed bonus. Logging it in `onEquip` instead replaces the belt's equip callback.
+| What to check | Original gauntlet | `wrapCurioCapability` | `setCurioCapability` |
+| --- | --- | --- | --- |
+| Original attack damage and attack speed bonuses | +12% each | +12% each | None |
+| Extra max health | None | +4 | +4 |
+| Melee hits ignite targets | Yes | Yes | Yes |
 
-For comparison, the Fire Gauntlet in Artifacts 15.1.3 fits a `hands` slot, but `CuriosApi.getCurio(stack)` returns `Optional.empty()` for the unmodified gauntlet. Artifacts handles melee ignition separately, so there is no Curios callback to replace for that effect.
+`setCurioCapability` replaces the entire Curios capability, removing all four original attribute bonuses. Terra Curio handles the ignition text and the effect separately, so both remain.
 
 | Callback | Effect on a wrapped curio |
 | --- | --- |

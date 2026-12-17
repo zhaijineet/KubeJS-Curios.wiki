@@ -4,6 +4,8 @@
 
 玩家有两个`crystal`槽位。每格放入一个紫水晶碎片，攻击速度增加1。
 
+> **为避免不必要的问题，请使用`let`而非`const`。** 在KubeJS使用的Rhino引擎中，循环体内用`const`声明的变量可能一直保留第一次迭代的值。
+
 ## 槽位与物品标签
 
 `kubejs/server_scripts/crystal_slots.js`

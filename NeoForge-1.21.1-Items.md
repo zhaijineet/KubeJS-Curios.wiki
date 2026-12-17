@@ -54,26 +54,32 @@ ServerEvents.tags('item', event => {
 
 两个回调的参数顺序都是`(ctx, oldStack, newStack)`。`ctx.entity()`返回佩戴者，`ctx.identifier()`和`ctx.index()`分别返回槽名和从0开始的下标。`ctx.cosmetic()`表示外观格，`ctx.visible()`表示当前可见状态。
 
-## 扩展Artifacts的烈火手套
+## 给泰拉饰品的烈火手套增加两颗心
 
-Artifacts 13.2.5为烈火手套提供了右键佩戴判定。下面的脚本用`wrapCurioCapability`增加30%基础攻速，保留原有的`canEquipFromUse`。
+泰拉饰品（Terra Curio 1.1.1）的烈火手套通过Curios的`getAttributeModifiers`增加攻击伤害、攻击速度、攻击击退和实体交互距离。近战点燃目标的效果则由泰拉饰品自己的事件监听器处理。
+
+下面用`wrapCurioCapability`保留原有属性，再增加4点最大生命值（两颗心）。
 
 `kubejs/startup_scripts/fire_gauntlet.js`
 
 ```js
 ItemEvents.modification(event => {
-  event.modify('artifacts:fire_gauntlet', item => {
+  event.modify('terra_curio:fire_gauntlet', item => {
     item.wrapCurioCapability(CurioCapability.create()
-      .addAttribute('minecraft:generic.attack_speed', 'kubejs:fire_gauntlet_speed', 0.3, 'add_multiplied_base'))
+      .addAttribute('minecraft:generic.max_health', 'kubejs:fire_gauntlet_health', 4, 'add_value'))
   })
 })
 ```
 
-安装Artifacts并启用Curios兼容后，烈火手套可以右键佩戴，也可以手动放入`hands`功能格。空手且没有其他攻速加成时，`/attribute @s minecraft:generic.attack_speed get`显示的攻速从4提高到5.2，取下后恢复为4。
+重启游戏后，手套的物品提示会在“佩戴配饰时”下列出原有属性和新增的最大生命值。将手套放进`accessory`功能格，空手攻击一只牛就能看到点燃效果。只把`wrapCurioCapability`换成`setCurioCapability`并重启游戏，区别如下：
 
-只把脚本中的`wrapCurioCapability`改成`setCurioCapability`，攻速仍会提高到5.2，但`canEquipFromUse`会从`true`变为`false`。两种写法都能点燃近战目标，因为点燃由Artifacts自己的攻击事件处理。
+| 观察项 | 原始手套 | `wrapCurioCapability` | `setCurioCapability` |
+| --- | --- | --- | --- |
+| 原有攻击伤害和攻击速度加成 | 各+12% | 各+12% | 无 |
+| 额外最大生命值 | 无 | +4 | +4 |
+| 近战点燃目标 | 生效 | 生效 | 生效 |
 
-如果只需禁用右键佩戴，保留`wrapCurioCapability`并在`addAttribute`前加上`.canEquipFromUse(() => false)`。这样只替换这一项判定，其他Curios回调仍由Artifacts处理。
+`setCurioCapability`替换整套Curios能力，手套原有的四项属性都会消失。点燃说明和实际点燃效果都由泰拉饰品单独处理，因此两者都会保留。
 
 | 回调 | 包装已有饰品时的行为 |
 | --- | --- |

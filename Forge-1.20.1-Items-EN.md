@@ -54,26 +54,34 @@ The `curios:snow` tag assigns the charm to the `snow` slot. After a restart, `/g
 
 Both callbacks receive `(ctx, oldStack, newStack)`. `ctx.entity()` returns the wearer. `ctx.identifier()` and `ctx.index()` give the slot name and zero-based index. `ctx.cosmetic()` identifies a cosmetic slot and `ctx.visible()` reports visibility.
 
-## Extending the Fire Gauntlet from Artifacts
+## Adding two hearts to the Fire Gauntlet from Terra Curio
 
-Artifacts 9.5.20 supplies the Fire Gauntlet's right-click equip check. This script uses `wrapCurioCapability` to add 30% of base attack speed while keeping the original `canEquipFromUse` callback.
+The Fire Gauntlet in Terra Curio 0.2.0 uses the Curios `getAttributeModifiers` callback to increase attack damage, attack speed, attack knockback and entity interaction range. Terra Curio uses a separate event listener to ignite melee targets.
+
+This example uses `terra_curio:fire_gauntlet`. In Terra Curio 0.1.13, the item ID is `confluence:fire_gauntlet` instead.
+
+This script uses `wrapCurioCapability` to keep the original bonuses and add 4 max health (two hearts).
 
 `kubejs/startup_scripts/fire_gauntlet.js`
 
 ```js
 ItemEvents.modification(event => {
-  event.modify('artifacts:fire_gauntlet', item => {
+  event.modify('terra_curio:fire_gauntlet', item => {
     item.wrapCurioCapability(CurioCapability.create()
-      .addAttribute('minecraft:generic.attack_speed', 'kubejs:fire_gauntlet_speed', 0.3, 'multiply_base'))
+      .addAttribute('minecraft:generic.max_health', 'kubejs:fire_gauntlet_health', 4, 'addition'))
   })
 })
 ```
 
-With Artifacts installed and its Curios integration enabled, the gauntlet still equips on right-click or by hand in a functional `hands` slot. With empty hands and no other attack speed modifiers, `/attribute @s minecraft:generic.attack_speed get` shows 4 before equipping one gauntlet, 5.2 while wearing it and 4 after removal.
+After a restart, the gauntlet's tooltip shows the new max health bonus alongside the original attributes. With the gauntlet in a functional `accessory` slot, hitting a cow with an empty hand sets it on fire. Changing only `wrapCurioCapability` to `setCurioCapability` and restarting the game gives the following comparison:
 
-Changing only `wrapCurioCapability` to `setCurioCapability` still raises attack speed to 5.2, but `canEquipFromUse` changes from `true` to `false`. Melee hits still ignite targets in both cases because Artifacts handles ignition in its own attack event.
+| What to check | Original gauntlet | `wrapCurioCapability` | `setCurioCapability` |
+| --- | --- | --- | --- |
+| Original attack damage and attack speed bonuses | +12% each | +12% each | None |
+| Extra max health | None | +4 | +4 |
+| Melee hits ignite targets | Yes | Yes | Yes |
 
-To disable only right-click equipping, the same wrapper can include `.canEquipFromUse(() => false)` before `addAttribute`. Artifacts still handles the other Curios callbacks.
+`setCurioCapability` replaces the entire Curios capability, removing all four original attribute bonuses. Terra Curio handles the ignition text and the effect separately, so both remain.
 
 | Callback | Effect on a wrapped curio |
 | --- | --- |
