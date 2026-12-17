@@ -49,14 +49,14 @@ ItemEvents.modification(event => {
 `kubejs/startup_scripts/crystal_effect.js`
 
 ```js
-let Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
+let $Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
 
 ItemEvents.modification(event => {
   event.modify('minecraft:amethyst_shard', item => {
     item.wrapCurioCapability(CurioCapability.create().modifyAttribute(c => {
       let slot = c.slotContext
       if (slot.identifier() !== 'crystal' || slot.index() !== 0) return
-      c.modifyForSlot(Attributes.ATTACK_SPEED, 'kubejs:first_crystal', 1, 'addition')
+      c.modifyForSlot($Attributes.ATTACK_SPEED, 'kubejs:first_crystal', 1, 'addition')
     }))
   })
 })
@@ -89,19 +89,19 @@ ServerEvents.tags('item', event => {
 `kubejs/startup_scripts/pouch.js`
 
 ```js
-let SlotAttribute = Java.loadClass('top.theillusivec4.curios.api.SlotAttribute')
+let $SlotAttribute = Java.loadClass('top.theillusivec4.curios.api.SlotAttribute')
 
 ItemEvents.modification(event => {
   event.modify('minecraft:leather', item => {
     item.wrapCurioCapability(CurioCapability.create().modifyAttribute(c => {
       if (c.slotContext.identifier() !== 'pouch') return
-      c.modifyForSlot(SlotAttribute.getOrCreate('pack_ring'), 'kubejs:pouch', 2, 'addition')
+      c.modifyForSlot($SlotAttribute.getOrCreate('pack_ring'), 'kubejs:pouch', 2, 'addition')
     }))
   })
 })
 ```
 
-The leather occupies `pouch`. `SlotAttribute.getOrCreate('pack_ring')` identifies the slot type that gains capacity. The pouch keeps its own position when the bonus ends. Removing the pouch also removes both extra ring positions, which can displace any items still in them.
+The leather occupies `pouch`. `$SlotAttribute.getOrCreate('pack_ring')` identifies the slot type that gains capacity. The pouch keeps its own position when the bonus ends. Removing the pouch also removes both extra ring positions, which can displace any items still in them.
 
 ---
 

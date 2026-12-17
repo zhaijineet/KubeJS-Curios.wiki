@@ -65,11 +65,11 @@ In the item tag event, `event.addCurioTag('pack_ring', 'minecraft:gold_ingot')` 
 The alternative below removes only attack speed from gold ingots in any position.
 
 ```js
-let Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
+let $Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
 
 CuriosJSEvents.attributeModifier(event => {
   if (event.stack.id !== 'minecraft:gold_ingot') return
-  event.removeAttribute(Attributes.ATTACK_SPEED)
+  event.removeAttribute($Attributes.ATTACK_SPEED)
 })
 ```
 

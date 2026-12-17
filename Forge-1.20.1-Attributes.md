@@ -49,14 +49,14 @@ ItemEvents.modification(event => {
 `kubejs/startup_scripts/crystal_effect.js`
 
 ```js
-let Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
+let $Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
 
 ItemEvents.modification(event => {
   event.modify('minecraft:amethyst_shard', item => {
     item.wrapCurioCapability(CurioCapability.create().modifyAttribute(c => {
       let slot = c.slotContext
       if (slot.identifier() !== 'crystal' || slot.index() !== 0) return
-      c.modifyForSlot(Attributes.ATTACK_SPEED, 'kubejs:first_crystal', 1, 'addition')
+      c.modifyForSlot($Attributes.ATTACK_SPEED, 'kubejs:first_crystal', 1, 'addition')
     }))
   })
 })
@@ -89,19 +89,19 @@ ServerEvents.tags('item', event => {
 `kubejs/startup_scripts/pouch.js`
 
 ```js
-let SlotAttribute = Java.loadClass('top.theillusivec4.curios.api.SlotAttribute')
+let $SlotAttribute = Java.loadClass('top.theillusivec4.curios.api.SlotAttribute')
 
 ItemEvents.modification(event => {
   event.modify('minecraft:leather', item => {
     item.wrapCurioCapability(CurioCapability.create().modifyAttribute(c => {
       if (c.slotContext.identifier() !== 'pouch') return
-      c.modifyForSlot(SlotAttribute.getOrCreate('pack_ring'), 'kubejs:pouch', 2, 'addition')
+      c.modifyForSlot($SlotAttribute.getOrCreate('pack_ring'), 'kubejs:pouch', 2, 'addition')
     }))
   })
 })
 ```
 
-`pouch`是腰包所在的位置，`SlotAttribute.getOrCreate('pack_ring')`指定增加容量的目标。两者分开后，移除加成不会影响腰包本身所在的格子。取下腰包时，额外的两格会消失，仍放在其中的戒指可能被移出。
+`pouch`是腰包所在的位置，`$SlotAttribute.getOrCreate('pack_ring')`指定增加容量的目标。两者分开后，移除加成不会影响腰包本身所在的格子。取下腰包时，额外的两格会消失，仍放在其中的戒指可能被移出。
 
 ---
 

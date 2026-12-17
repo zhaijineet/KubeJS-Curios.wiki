@@ -137,7 +137,7 @@ A player can equip a single emerald in the first `pack_ring` position. Removal r
 `kubejs/startup_scripts/gold.js`
 
 ```js
-let ArrayList = Java.loadClass('java.util.ArrayList')
+let $ArrayList = Java.loadClass('java.util.ArrayList')
 
 ItemEvents.modification(event => {
   event.modify('minecraft:gold_ingot', item => {
@@ -145,7 +145,7 @@ ItemEvents.modification(event => {
       .makesPiglinsNeutral(() => true)
       .isEnderMask((ctx, enderman, stack) => ctx.identifier() === 'head')
       .modifySlotsTooltip((lines, tooltipContext, stack) => {
-        let result = new ArrayList(lines)
+        let result = new $ArrayList(lines)
         result.add(Text.translatable('tooltip.kubejs.gold_ingot.piglins'))
         return result
       }))

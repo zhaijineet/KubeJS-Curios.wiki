@@ -65,11 +65,11 @@ CuriosJSEvents.attributeModifier(event => {
 下面的独立示例只移除攻速，适用于所有位置的金锭。
 
 ```js
-let Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
+let $Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
 
 CuriosJSEvents.attributeModifier(event => {
   if (event.stack.id !== 'minecraft:gold_ingot') return
-  event.removeAttribute(Attributes.ATTACK_SPEED)
+  event.removeAttribute($Attributes.ATTACK_SPEED)
 })
 ```
 

@@ -24,10 +24,12 @@ ServerEvents.tags('item', event => {
 
 ## 物品模型
 
+用`Java.loadClass`加载的类统一命名为`$`加类名。合并腰灯和头饰示例时，在脚本顶部声明一次`$HumanoidModel`即可，两个渲染器都能复用它。
+
 `kubejs/client_scripts/display_items.js`
 
 ```js
-let PinModel = Java.loadClass('net.minecraft.client.model.HumanoidModel')
+let $HumanoidModel = Java.loadClass('net.minecraft.client.model.HumanoidModel')
 
 CuriosJSEvents.registerRenderer(event => {
   function renderPin(c, slot, onHead, x, y, z, size) {
@@ -35,7 +37,7 @@ CuriosJSEvents.registerRenderer(event => {
     if (ctx.identifier() !== slot || !ctx.visible()) return
     let entity = ctx.entity()
     let model = c.renderLayerParent.getModel()
-    if (!entity || !(model instanceof PinModel)) return
+    if (!entity || !(model instanceof $HumanoidModel)) return
     let pose = c.matrixStack
     pose.pushPose()
     let part = onHead ? model.head : model.body

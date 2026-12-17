@@ -26,8 +26,8 @@ ServerEvents.tags('item', event => {
 `kubejs/client_scripts/belt_lanterns.js`
 
 ```js
-let HumanoidModel = Java.loadClass('net.minecraft.client.model.HumanoidModel')
-let BlockItem = Java.loadClass('net.minecraft.world.item.BlockItem')
+let $HumanoidModel = Java.loadClass('net.minecraft.client.model.HumanoidModel')
+let $BlockItem = Java.loadClass('net.minecraft.world.item.BlockItem')
 
 CuriosJSEvents.registerRenderer(event => {
   function drawLantern(c) {
@@ -35,7 +35,7 @@ CuriosJSEvents.registerRenderer(event => {
     if (pos.identifier() !== 'belt' || !pos.visible()) return
     let item = c.stack.getItem()
     let model = c.renderLayerParent.getModel()
-    if (!(item instanceof BlockItem) || !(model instanceof HumanoidModel)) return
+    if (!(item instanceof $BlockItem) || !(model instanceof $HumanoidModel)) return
 
     let pose = c.matrixStack
     let side = pos.index() % 2 === 0 ? 1 : -1
@@ -75,18 +75,17 @@ CuriosJSEvents.registerRenderer(event => {
 
 ## 按名称匹配模组灯笼
 
-服务端和客户端的灯笼脚本各自在文件开头加载类并定义`eachBeltLantern`。标签生成和渲染器注册时，该函数遍历物品注册表。
+把下面的代码放在服务端和客户端的灯笼脚本顶部。客户端复用上例的`$BlockItem`，服务端还需复制上例声明`$BlockItem`的那一行。`$HumanoidModel`只在客户端加载。
 
 ```js
-let Registry = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
-let LanternBlockItem = Java.loadClass('net.minecraft.world.item.BlockItem')
+let $BuiltInRegistries = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
 
 function eachBeltLantern(accept) {
-  Registry.ITEM.keySet().forEach(key => {
+  $BuiltInRegistries.ITEM.keySet().forEach(key => {
     let path = String(key.getPath())
     if (!/(^|_)lantern(_|$)/.test(path)) return
     if (path === 'jack_o_lantern') return
-    if (Registry.ITEM.get(key) instanceof LanternBlockItem) accept(String(key))
+    if ($BuiltInRegistries.ITEM.get(key) instanceof $BlockItem) accept(String(key))
   })
 }
 ```

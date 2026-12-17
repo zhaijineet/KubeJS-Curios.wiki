@@ -26,8 +26,8 @@ Both lanterns belong to `curios:belt`. `.size(2)` gives players at least two bel
 `kubejs/client_scripts/belt_lanterns.js`
 
 ```js
-let HumanoidModel = Java.loadClass('net.minecraft.client.model.HumanoidModel')
-let BlockItem = Java.loadClass('net.minecraft.world.item.BlockItem')
+let $HumanoidModel = Java.loadClass('net.minecraft.client.model.HumanoidModel')
+let $BlockItem = Java.loadClass('net.minecraft.world.item.BlockItem')
 
 CuriosJSEvents.registerRenderer(event => {
   function drawLantern(c) {
@@ -35,7 +35,7 @@ CuriosJSEvents.registerRenderer(event => {
     if (pos.identifier() !== 'belt' || !pos.visible()) return
     let item = c.stack.getItem()
     let model = c.renderLayerParent.getModel()
-    if (!(item instanceof BlockItem) || !(model instanceof HumanoidModel)) return
+    if (!(item instanceof $BlockItem) || !(model instanceof $HumanoidModel)) return
 
     let pose = c.matrixStack
     let side = pos.index() % 2 === 0 ? 1 : -1
@@ -72,18 +72,17 @@ CuriosJSEvents.registerRenderer(event => {
 
 ## Matching modded lanterns by name
 
-Both lantern scripts load the classes and define `eachBeltLantern` at the top of the file. The helper scans the item registry during tag generation on the server and renderer registration on the client.
+Place this code at the top of both lantern scripts. Reuse `$BlockItem` on the client. On the server, also copy the `$BlockItem` declaration from the example above. Load `$HumanoidModel` only on the client.
 
 ```js
-let Registry = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
-let LanternBlockItem = Java.loadClass('net.minecraft.world.item.BlockItem')
+let $BuiltInRegistries = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
 
 function eachBeltLantern(accept) {
-  Registry.ITEM.keySet().forEach(key => {
+  $BuiltInRegistries.ITEM.keySet().forEach(key => {
     let path = String(key.getPath())
     if (!/(^|_)lantern(_|$)/.test(path)) return
     if (path === 'jack_o_lantern') return
-    if (Registry.ITEM.getValue(key) instanceof LanternBlockItem) accept(String(key))
+    if ($BuiltInRegistries.ITEM.getValue(key) instanceof $BlockItem) accept(String(key))
   })
 }
 ```
