@@ -14,6 +14,7 @@ KubeJSCurios 2.0 adds Curios slots, item behavior and renderers to KubeJS.
 - [Slot Names and Icons](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Resources-EN)
 - [Curio Capabilities](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Items-EN)
 - [Attribute and Slot Modifiers](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Attributes-EN)
+- [KubeJSCuriosHelper and CuriosApi](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Helper-EN)
 - [Curios Inventory](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Inventory-EN)
 - [Events and Death Drops](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Events-EN)
 

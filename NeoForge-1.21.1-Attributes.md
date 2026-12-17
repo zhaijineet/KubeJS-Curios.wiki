@@ -93,4 +93,4 @@ ItemEvents.modification(event => {
 
 ---
 
-← [饰品能力](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Items) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Index) · [饰品背包](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Inventory) →
+← [饰品能力](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Items) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Index) · [KubeJSCuriosHelper与CuriosApi](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Helper) →

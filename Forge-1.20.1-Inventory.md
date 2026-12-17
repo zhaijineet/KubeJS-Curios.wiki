@@ -2,7 +2,7 @@
 
 # 饰品背包
 
-`entity.curios()`提供当前生物的Curios背包、已装备物品和槽位修饰符。以下示例在服务端运行。
+`entity.curios()`提供当前生物的Curios背包、已装备物品和槽位修饰符。[KubeJSCuriosHelper与CuriosApi](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Helper)介绍了它与Curios原生接口的对应关系。以下示例在服务端运行。
 
 ## 槽位与容量
 
@@ -105,4 +105,4 @@ function placeTestCrystal(player) {
 
 ---
 
-← [属性与槽位修饰符](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index) · [事件与死亡掉落](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Events) →
+← [KubeJSCuriosHelper与CuriosApi](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Helper) · [目录](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index) · [事件与死亡掉落](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Events) →

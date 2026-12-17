@@ -10,7 +10,7 @@
 
 ```js
 StartupEvents.registry('item', event => {
-  event.create('snow_charm').displayName('雪地护符')
+  event.create('snow_charm')
     .texture('minecraft:item/snowball').maxStackSize(1)
     .setCurioCapability(CurioCapability.create()
       .canEquipFromUse(() => true)
@@ -43,9 +43,35 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-`curios:snow`标签将护符关联到`snow`槽。`/give @s kubejs:snow_charm`给予一枚护符。戴上和取下时，服务端日志分别记录新物品和旧物品。
+`curios:snow`标签将护符关联到`snow`槽。重启后，`/give @s kubejs:snow_charm`给予玩家一个护符。戴上和取下时，服务端日志分别记录新物品和旧物品。[KubeJSCuriosHelper与CuriosApi](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Helper)用这个护符演示如何查询佩戴状态。
 
 两个回调的参数顺序都是`(ctx, oldStack, newStack)`。`ctx.entity()`返回佩戴者，`ctx.identifier()`和`ctx.index()`分别返回槽名和从0开始的下标。`ctx.cosmetic()`表示外观格，`ctx.visible()`表示当前可见状态。
+
+## 物品名称与提示的翻译
+
+`kubejs:snow_charm`的默认物品翻译键是`item.kubejs.snow_charm`。`curios.identifier.snow`控制空槽的名称。下文的金锭提示使用自定义键`tooltip.kubejs.gold_ingot.piglins`。这三个键和[槽位名称与图标](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Resources)里的`curios.identifier.crystal`可以放在同一个JSON对象中。
+
+`kubejs/assets/kubejs/lang/zh_cn.json`
+
+```json
+{
+  "item.kubejs.snow_charm": "雪地护符",
+  "curios.identifier.snow": "雪地护符槽",
+  "tooltip.kubejs.gold_ingot.piglins": "佩戴后可使猪灵保持中立"
+}
+```
+
+`kubejs/assets/kubejs/lang/en_us.json`
+
+```json
+{
+  "item.kubejs.snow_charm": "Snow Charm",
+  "curios.identifier.snow": "Snow Charm Slot",
+  "tooltip.kubejs.gold_ingot.piglins": "Keeps piglins neutral while equipped"
+}
+```
+
+客户端按`F3 + T`重新加载语言文件。切换到美式英语后，护符名从“雪地护符”变为“Snow Charm”，空槽名从“雪地护符槽”变为“Snow Charm Slot”。物品ID和槽位ID保持不变。
 
 ## 时钟的周期回血效果
 
@@ -120,7 +146,7 @@ ItemEvents.modification(event => {
       .isEnderMask((ctx, enderman, stack) => ctx.identifier() === 'head')
       .modifySlotsTooltip((lines, stack) => {
         let result = new ArrayList(lines)
-        result.add(Text.of('佩戴后可使猪灵保持中立'))
+        result.add(Text.translatable('tooltip.kubejs.gold_ingot.piglins'))
         return result
       }))
   })
@@ -128,6 +154,8 @@ ItemEvents.modification(event => {
 ```
 
 `head`槽已分配给玩家时，物品标签事件中的`event.addCurioTag('head', 'minecraft:gold_ingot')`允许玩家将金锭戴在头部。佩戴的金锭使猪灵保持中立。只有戴在`head`槽时，`isEnderMask`才会阻止注视行为激怒末影人。`modifySlotsTooltip`和`modifyAttributesTooltip`都接收`(lines, stack)`并返回文本列表。修改提示不会改变实际属性。
+
+`Text.translatable('tooltip.kubejs.gold_ingot.piglins')`让客户端按当前语言显示这行提示。
 
 ## 其他回调
 

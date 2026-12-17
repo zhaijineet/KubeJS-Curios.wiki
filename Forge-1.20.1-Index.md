@@ -14,6 +14,7 @@ KubeJSCurios 2.0为KubeJS提供Curios槽位、饰品行为和渲染接口。
 - [槽位名称与图标](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Resources)
 - [饰品能力](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Items)
 - [属性与槽位修饰符](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes)
+- [KubeJSCuriosHelper与CuriosApi](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Helper)
 - [饰品背包](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Inventory)
 - [事件与死亡掉落](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Events)
 

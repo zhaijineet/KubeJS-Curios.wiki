@@ -10,7 +10,7 @@
 
 ```js
 StartupEvents.registry('item', event => {
-  event.create('snow_charm').displayName('Snow Charm')
+  event.create('snow_charm')
     .texture('minecraft:item/snowball').maxStackSize(1)
     .setCurioCapability(CurioCapability.create()
       .canEquipFromUse(() => true)
@@ -43,9 +43,35 @@ ServerEvents.tags('item', event => {
 })
 ```
 
-The `curios:snow` tag assigns the charm to the `snow` slot. `/give @s kubejs:snow_charm` gives the player a charm. The server logs the incoming stack on equip and the outgoing stack on removal.
+The `curios:snow` tag assigns the charm to the `snow` slot. After a restart, `/give @s kubejs:snow_charm` gives the player a charm. The server logs the incoming stack on equip and the outgoing stack on removal. The examples in [KubeJSCuriosHelper and CuriosApi](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Helper-EN) use this charm to check what a player is wearing.
 
 Both callbacks receive `(ctx, oldStack, newStack)`. `ctx.entity()` returns the wearer. `ctx.identifier()` and `ctx.index()` give the slot name and zero-based index. `ctx.cosmetic()` identifies a cosmetic slot and `ctx.visible()` reports visibility.
+
+## Translating item names and tooltips
+
+The default translation key for `kubejs:snow_charm` is `item.kubejs.snow_charm`. The empty slot uses `curios.identifier.snow`. The gold ingot example below uses a custom key, `tooltip.kubejs.gold_ingot.piglins`. These entries belong in the same JSON object as `curios.identifier.crystal` from [Slot Names and Icons](https://github.com/zhaijineet/KubeJS-Curios/wiki/NeoForge-1.21.1-Resources-EN).
+
+`kubejs/assets/kubejs/lang/zh_cn.json`
+
+```json
+{
+  "item.kubejs.snow_charm": "雪地护符",
+  "curios.identifier.snow": "雪地护符槽",
+  "tooltip.kubejs.gold_ingot.piglins": "佩戴后可使猪灵保持中立"
+}
+```
+
+`kubejs/assets/kubejs/lang/en_us.json`
+
+```json
+{
+  "item.kubejs.snow_charm": "Snow Charm",
+  "curios.identifier.snow": "Snow Charm Slot",
+  "tooltip.kubejs.gold_ingot.piglins": "Keeps piglins neutral while equipped"
+}
+```
+
+`F3 + T` reloads the language files on the client. In US English the item reads “Snow Charm” and the empty slot reads “Snow Charm Slot”. Switching languages changes both labels while the item and slot IDs stay the same.
 
 ## Periodic healing
 
@@ -120,7 +146,7 @@ ItemEvents.modification(event => {
       .isEnderMask((ctx, enderman, stack) => ctx.identifier() === 'head')
       .modifySlotsTooltip((lines, tooltipContext, stack) => {
         let result = new ArrayList(lines)
-        result.add(Text.of('Keeps piglins neutral while equipped'))
+        result.add(Text.translatable('tooltip.kubejs.gold_ingot.piglins'))
         return result
       }))
   })
@@ -128,6 +154,8 @@ ItemEvents.modification(event => {
 ```
 
 For players with a `head` slot, `event.addCurioTag('head', 'minecraft:gold_ingot')` in the item tag event makes gold ingots wearable there. An equipped gold ingot keeps piglins neutral. The `isEnderMask` callback prevents eye contact from provoking endermen only in the `head` slot. `modifySlotsTooltip` and `modifyAttributesTooltip` both receive `(lines, tooltipContext, stack)` and return a list of text components. Tooltip changes leave the actual attributes intact.
+
+`Text.translatable('tooltip.kubejs.gold_ingot.piglins')` lets each client display the tooltip in its selected language.
 
 ## Other callbacks
 

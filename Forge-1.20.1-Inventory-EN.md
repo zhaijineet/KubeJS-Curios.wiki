@@ -2,7 +2,7 @@
 
 # Curios Inventory
 
-`entity.curios()` provides access to a living entity's inventory, equipped items and slot modifiers. These examples run on the server.
+`entity.curios()` provides access to a living entity's inventory, equipped items and slot modifiers. [KubeJSCuriosHelper and CuriosApi](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Helper-EN) maps these calls to the native Curios API. These examples run on the server.
 
 ## Slot types and capacity
 
@@ -105,4 +105,4 @@ When a debug command calls `placeTestCrystal(player)`, the function creates an a
 
 ---
 
-← [Attribute and Slot Modifiers](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Attributes-EN) · [Contents](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index-EN) · [Events and Death Drops](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Events-EN) →
+← [KubeJSCuriosHelper and CuriosApi](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Helper-EN) · [Contents](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index-EN) · [Events and Death Drops](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Events-EN) →

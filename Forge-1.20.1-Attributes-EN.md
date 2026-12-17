@@ -105,4 +105,4 @@ The leather occupies `pouch`. `SlotAttribute.getOrCreate('pack_ring')` identifie
 
 ---
 
-← [Curio Capabilities](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Items-EN) · [Contents](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index-EN) · [Curios Inventory](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Inventory-EN) →
+← [Curio Capabilities](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Items-EN) · [Contents](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Index-EN) · [KubeJSCuriosHelper and CuriosApi](https://github.com/zhaijineet/KubeJS-Curios/wiki/Forge-1.20.1-Helper-EN) →
